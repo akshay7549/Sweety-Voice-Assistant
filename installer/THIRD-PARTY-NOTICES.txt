@@ -1,0 +1,17 @@
+Sweety Assistant - third-party notices
+
+Included dependencies retain their own licenses. License files distributed with Python, native runtimes and Python packages are included with the application.
+
+Python: https://docs.python.org/3/license.html
+PyInstaller (with its application bundling exception): https://pyinstaller.org/en/stable/license.html
+whisper.cpp (MIT): https://github.com/ggml-org/whisper.cpp
+OpenAI Whisper model (MIT): https://github.com/openai/whisper
+llama.cpp (MIT): https://github.com/ggml-org/llama.cpp
+Qwen3-4B GGUF model (Apache-2.0): https://huggingface.co/Qwen/Qwen3-4B-GGUF
+LLVM OpenMP: see brain/LICENSE-LLVM-OpenMP
+Microsoft Visual C++ Redistributable: https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist
+The original Microsoft-signed prerequisite installer is bundled and retains Microsoft's own terms and copyright.
+
+Other included packages include cryptography, Google Gen AI SDK, NumPy, Pillow, OpenCV, PortAudio/sounddevice, comtypes, pycaw, Playwright, greenlet, pyee, python-docx, python-pptx, openpyxl, pypdf, croniter and their dependencies. Their license/metadata directories are retained under _internal.
+
+Full pinned dependency references are supplied with the source distribution. Cloud providers and third-party applications have their own terms, account requirements and usage limits.

@@ -1,0 +1,13 @@
+Sweety Assistant for Windows 10/11 x64
+
+This installer includes Sweety, Python/runtime libraries, offline Hindi/English speech recognition and the optional offline conversation model. No separate Python installation is required.
+
+Choose Full to use offline conversation without a Gemini key. Gemini Live, web research and other cloud features need Internet and your own provider key/account. On a fresh profile, Live does not automatically start before you configure it.
+
+Chrome is needed for browser automation. WhatsApp Desktop must be installed and signed in for WhatsApp features. Optional Office/Spotify/app integrations require their corresponding applications or accounts.
+
+Microphone access and a Windows speech recognizer are needed for Hey Sweety. You can disable wake listening, pause tasks, or quit from the application/tray. Installation does not bypass Windows privacy, account or protected-window restrictions.
+
+Close any running Sweety instance before installing/updating. Existing personal settings are preserved. Microsoft Visual C++ Runtime may request Windows administrator approval if missing/outdated.
+
+This package does not contain its creator's API key, chats, contacts, voice enrollment or browser sessions.

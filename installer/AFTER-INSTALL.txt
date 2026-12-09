@@ -1,0 +1,12 @@
+Start Sweety from the Desktop or Start menu.
+
+1. Check the selected microphone in Windows Settings > System > Sound > Input.
+2. If Hey Sweety is unavailable, enable microphone access for desktop apps and add a supported Windows speech recognition language.
+3. Say Hey Sweety, wait for the response, then try Downloads kholo.
+4. For Gemini Live, save your own API key in Sweety Settings, enable Use Gemini Live after Hey Sweety, and Save. Provider usage/quotas apply.
+5. Configure apps and the Work routine in Settings on this computer. No other user's personal routine/contacts are preloaded.
+6. Choose the screen/input and device permissions you want in Sweety Settings. Fresh profiles use default checks.
+
+Pause stops tasks and conversation while the enabled local wake listener remains on. Hey Sweety resumes. Disable wake listening or Quit to stop the wake microphone.
+
+Uninstall from Windows Settings > Apps > Installed apps > Sweety Assistant. Your personal profile, API key and documents are kept; uninstall does not delete your files.
