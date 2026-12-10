@@ -15,7 +15,7 @@ EXCLUDED = {'.venv', 'venv', '.tools', 'runtime', 'vendor', 'build', 'dist', '__
 def github_windows_files():
     root_files = ('.gitignore', '.gitattributes', 'README.md', 'CONTRIBUTING.md', 'setup-windows.ps1', 'build-windows.ps1', 'build-installer.ps1',
                   'Start-Sweety.cmd', 'start-windows.cmd')
-    tool_files = ('package_project.py', 'verify_branding.py', 'setup_wake_alarm.ps1', 'sleep_alarm_probe.ps1', 'setup_offline_speech.py', 'setup_conversation.py',
+    tool_files = ('package_project.py', 'acceptance_windows.py', 'run_unit_checks.py', 'test_package_windows.py', 'test_whatsapp_authorized_windows.py', 'install_update_local.ps1', 'sign_windows.ps1', 'verify_branding.py', 'setup_wake_alarm.ps1', 'sleep_alarm_probe.ps1', 'setup_offline_speech.py', 'setup_conversation.py',
                   'setup_gemini_key.py', 'enable-autostart.ps1', 'smoke_windows.py','test_app_workflow_windows.py','test_app_dialog_workflow_windows.py','build_installer.py','test-installer.ps1','test_music_windows.py','test_stop_native.py','test_reminders_windows.py','test_browser_media_windows.py','test_chrome_tabs_windows.py','test_volume_stability_windows.py','test_speech_gate_windows.py')
     for relative in (*root_files, *(f'tools/{name}' for name in tool_files)):
         path = ROOT / relative

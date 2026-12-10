@@ -48,8 +48,12 @@ def transcript_text(result):
 
 
 class Utterance:
-    """Short energy gate with pre-roll, to avoid transcribing idle silence."""
-    def __init__(self):
+    """Speech gate with pre-roll; loud background noise is not an utterance."""
+    def __init__(self, speech_filter=None):
+        if speech_filter is None:
+            from .mic_noise import MicNoiseFilter
+            speech_filter = MicNoiseFilter().filter
+        self.speech_filter = speech_filter
         self.pre = deque(maxlen=5)
         self.frames = []
         self.active = False
@@ -60,7 +64,10 @@ class Utterance:
     def feed(self, block):
         level = rms(block)
         self.peak = max(self.peak, level)
-        speech = level >= 120  # Quiet laptop microphones; recognizer handles remaining noise.
+        cleaned = self.speech_filter(block)
+        speech = any(cleaned)
+        # Keep the original samples for Whisper; filtering decides when to listen,
+        # without replacing quiet consonants or distorting the recorded words.
         if not self.active:
             self.pre.append(block)
             self.voiced = self.voiced + 1 if speech else 0
@@ -89,17 +96,26 @@ class OfflineSpeech:
         import sounddevice as sd
         import winsound
         gate = Utterance()
-        # Finish the cue before opening capture so it is not treated as a command.
-        winsound.Beep(900, 120)
         with sd.RawInputStream(samplerate=16000, channels=1, dtype='int16', blocksize=1600) as stream:
+            # Signal readiness only after the device really opened. Discard queued
+            # cue audio before listening so the beep cannot start an utterance.
+            winsound.Beep(900, 120)
+            queued = stream.read_available
+            if queued:
+                stream.read(queued)
             progress('Listening… ab Hindi ya English mein command bolo')
             deadline = time.monotonic() + 20
+            overflows = 0
             while time.monotonic() < deadline:
                 if cancelled():
                     raise RuntimeError('Voice cancelled')
                 data, overflow = stream.read(1600)
                 if overflow:
-                    raise RuntimeError('Microphone audio drop hui. Background load kam karke dobara bolo.')
+                    overflows += 1
+                    if gate.active or overflows > 2:
+                        raise RuntimeError('Microphone audio drop hui. Command dobara bolo; adhuri command nahi chalayi.')
+                    gate = Utterance()
+                    continue
                 if gate.feed(bytes(data)):
                     break
         if not gate.active:

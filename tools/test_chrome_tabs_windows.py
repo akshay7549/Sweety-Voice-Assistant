@@ -33,6 +33,10 @@ def main():
                 listed=tab_action('list',preferred=target)
                 print(json.dumps({'fixture_tab_list':listed['tabs']}),flush=True)
                 if len(listed['tabs'])!=3:raise RuntimeError('Native tab strip count mismatch')
+                read=tab_action('read','Sweety Tab Unique',preferred=target)
+                report['existing_tab_text_verified']=read['verified'] and 'Temporary close-test fixture.' in read['text']
+                if not report['existing_tab_text_verified']:raise RuntimeError('Selected native Chrome page text mismatch')
+                tab_action('select','2',preferred=target)
                 try:tab_action('close','Sweety Tab Duplicate',preferred=target)
                 except ChromeTabError as error:
                     if error.attempted:raise

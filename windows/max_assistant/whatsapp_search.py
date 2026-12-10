@@ -377,8 +377,11 @@ def finish_chat(actions, inspect, click, check, name, draft, rect):
     click('Chats', region=(0, 0, width * .30, height * .22))
     for _ in range(4):
         result, current_rect, _ = inspect()
-        if current_rect != rect or not chat_header_matches(result, name, rect):
+        if current_rect != rect:
             raise RuntimeError('WhatsApp chat changed before the draft.')
+        if not chat_header_matches(result, name, rect):
+            actions.stop_event.wait(.25)
+            continue
         boxes = exact_matches(result, composer)
         if len(boxes) == 1 and boxes[0][0] >= width * .23 and boxes[0][1] >= height * .85:
             composer_box = boxes[0]
@@ -395,6 +398,9 @@ def finish_chat(actions, inspect, click, check, name, draft, rect):
         raise RuntimeError('WhatsApp draft target changed.')
     check()
     actions.execute(Action('type_text', {'text': draft}))
+    # A blinking text caret can merge with the final letter in Windows OCR.
+    # Defocus before reading back, not only after a successful readback.
+    click('Chats', region=(0, 0, width * .30, height * .22))
     for _ in range(3):
         actions.stop_event.wait(.35)
         result, current_rect, _ = inspect()
@@ -434,6 +440,8 @@ def send_saved_draft(actions, vision, pending):
     if actions.stop_event.is_set():
         raise RuntimeError('WhatsApp send stopped.')
     actions.execute(Action('press_key', {'key': 'enter'}))
+    width=rect[2]-rect[0];height=rect[3]-rect[1]
+    click_text(actions,vision,'Chats',(0,0,width*.30,height*.22))
 
     for _ in range(4):
         if actions.stop_event.wait(.35):

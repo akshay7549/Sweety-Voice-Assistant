@@ -29,7 +29,7 @@ function Register-Alarm($name,$path,$start,$daily) {
  $definition.Settings.Enabled=$true;$definition.Settings.WakeToRun=$true
  $definition.Settings.DisallowStartIfOnBatteries=$false;$definition.Settings.StopIfGoingOnBatteries=$false
  $definition.Settings.RunOnlyIfIdle=$false;$definition.Settings.RunOnlyIfNetworkAvailable=$false
- $definition.Settings.StartWhenAvailable=$false;$definition.Settings.AllowDemandStart=$true
+ $definition.Settings.StartWhenAvailable=[bool]$daily;$definition.Settings.AllowDemandStart=$true
  $definition.Settings.MultipleInstances=2;$definition.Settings.ExecutionTimeLimit='PT3M'
  $definition.Settings.IdleSettings.StopOnIdleEnd=$false
  $trigger=$definition.Triggers.Create($(if($daily){2}else{1}))
@@ -47,7 +47,7 @@ switch($Mode) {
  'Install' {
   if(-not $Text.Trim() -or $Text.Length -gt 200){throw 'Provide alarm text (1-200 characters)'}
   Install-Runtime
-  Save-Config $configPath @{id='office-wakeup';mode='daily';text=$Text;repeat_count=$RepeatCount;time=('{0:D2}:{1:D2}' -f $Hour,$Minute);timezone=[TimeZoneInfo]::Local.Id}
+  Save-Config $configPath @{id='office-wakeup';mode='daily';text=$Text;repeat_count=$RepeatCount;time=('{0:D2}:{1:D2}' -f $Hour,$Minute);timezone=[TimeZoneInfo]::Local.Id;maximum_late_minutes=10}
   $next=(Get-Date).Date.AddHours($Hour).AddMinutes($Minute);if($next -le (Get-Date)){$next=$next.AddDays(1)}
   $task=Register-Alarm $taskName $configPath $next $true
   @{task=$taskName;enabled=$task.Enabled;wake_to_run=$task.Definition.Settings.WakeToRun;next_local=$task.NextRunTime.ToString('o');repeat_count=$RepeatCount;timezone=[TimeZoneInfo]::Local.Id;battery_allowed=$true;configuration=$configPath;cloud_required=$false}|ConvertTo-Json
@@ -56,7 +56,7 @@ switch($Mode) {
   $task=Existing $taskName
   if(-not (Owned $task)){@{installed=$false}|ConvertTo-Json;break}
   $config=Get-Content -LiteralPath $configPath -Raw -Encoding UTF8|ConvertFrom-Json
-  @{installed=$true;task=$taskName;enabled=$task.Enabled;wake_to_run=$task.Definition.Settings.WakeToRun;next_local=$task.NextRunTime.ToString('o');time=$config.time;repeat_count=$config.repeat_count;text=$config.text;last_result=$task.LastTaskResult;state=$task.State;timezone=$config.timezone}|ConvertTo-Json
+  @{installed=$true;task=$taskName;enabled=$task.Enabled;wake_to_run=$task.Definition.Settings.WakeToRun;next_local=$task.NextRunTime.ToString('o');time=$config.time;repeat_count=$config.repeat_count;text=$config.text;last_result=$task.LastTaskResult;last_run_local=$task.LastRunTime.ToString('o');catch_up_enabled=$task.Definition.Settings.StartWhenAvailable;maximum_late_minutes=$config.maximum_late_minutes;state=$task.State;timezone=$config.timezone}|ConvertTo-Json
  }
  'Disable' {$task=Existing $taskName;if(Owned $task){$task.Enabled=$false};@{disabled=[bool]$task}|ConvertTo-Json}
  'Preview' {

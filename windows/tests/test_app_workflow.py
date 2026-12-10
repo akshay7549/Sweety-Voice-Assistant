@@ -44,12 +44,12 @@ class AppWorkflowTests(unittest.TestCase):
         self.assertTrue(self.run_task()['verified']);self.assertEqual(self.app.writes,1)
     def test_uncertain_text_is_read_back_and_not_repeated_on_resume(self):
         self.app.uncertain_set=True
-        with self.assertRaisesRegex(RuntimeError,'Step 1'):self.run_task()
+        with self.assertRaisesRegex(RuntimeError,'Step 1'):self.run_task(recoveries=0)
         self.assertTrue(self.cp.input_uncertain)
         self.assertTrue(self.run_task()['verified']);self.assertEqual(self.app.writes,1)
     def test_uncertain_click_is_verified_without_second_click(self):
         self.app.uncertain_click=True
-        with self.assertRaisesRegex(RuntimeError,'Step 2'):self.run_task()
+        with self.assertRaisesRegex(RuntimeError,'Step 2'):self.run_task(recoveries=0)
         self.assertTrue(self.run_task()['verified']);self.assertEqual(self.app.clicks,1)
     def test_resume_ignores_changed_ids_and_skips_completed_steps(self):
         base=self.app.__call__
@@ -69,6 +69,10 @@ class AppWorkflowTests(unittest.TestCase):
         self.action.args['steps_json']=json.dumps([{'label':'Next','operation':'activate','value':'Done'}])
         with self.assertRaisesRegex(RuntimeError,'unclear'):self.run_task()
         self.assertEqual(self.app.clicks,0)
+    def test_lost_response_automatically_resumes_without_duplicate_input(self):
+        self.app.uncertain_set=True;self.app.uncertain_click=True
+        self.assertTrue(self.run_task()['verified'])
+        self.assertEqual((self.app.writes,self.app.clicks),(1,1))
     def test_new_plan_cannot_use_previous_checkpoint(self):
         self.cp.plan_digest='different'
         with self.assertRaisesRegex(ValueError,'plan badal'):self.run_task()

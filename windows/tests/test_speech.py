@@ -15,6 +15,14 @@ def block(value):
     return array('h', [value, -value] * 800).tobytes()
 
 class LocalSpeech(unittest.TestCase):
+    def test_loud_audio_rejected_by_speech_classifier_does_not_start_command(self):
+        gate=Utterance(speech_filter=lambda pcm:bytes(len(pcm)))
+        for _ in range(40):self.assertFalse(gate.feed(block(5000)))
+        self.assertFalse(gate.active)
+    def test_quiet_detected_speech_is_not_rejected_by_old_loudness_threshold(self):
+        gate=Utterance(speech_filter=lambda pcm:pcm)
+        for _ in range(4):gate.feed(block(30))
+        self.assertTrue(gate.active)
     def test_corrupted_noise_and_prompt_echo_never_become_commands(self):
         for text in ('WhatsApp, Chrome, YouTube, Chrome, YouTube. ' + '?'*500,
                      'Notepad, WhatsApp, Chrome, YouTube.', 'hello '*30, '[Music]'):
@@ -24,13 +32,13 @@ class LocalSpeech(unittest.TestCase):
             self.assertEqual(transcript_text({'transcription':[{'text':text}]}), text)
 
     def test_idle_silence_and_single_noise_pulse_do_not_start_a_command(self):
-        gate = Utterance()
+        gate = Utterance(speech_filter=lambda pcm: pcm)
         for sample in [block(0)] * 30 + [block(2000)] + [block(0)] * 30:
             self.assertFalse(gate.feed(sample))
         self.assertFalse(gate.active)
 
     def test_speech_keeps_preroll_then_finishes_after_silence(self):
-        gate = Utterance()
+        gate = Utterance(speech_filter=lambda pcm: pcm)
         for sample in [block(0)] * 8 + [block(700)] * 8:
             self.assertFalse(gate.feed(sample))
         self.assertTrue(gate.active)

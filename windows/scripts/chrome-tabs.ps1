@@ -63,12 +63,44 @@ public static class SweetyChromeTabWindow {
     }
     if ($targets.Count -ne 1) { throw 'Ek unique tab nahi mila. Tab list ka number ya unique title boliye.' }
     $target=$targets[0]
-    if ($request.operation -eq 'select') {
+    if ($request.operation -in @('select','read')) {
         $attempted=$true;$target.pattern.Select()
         Start-Sleep -Milliseconds 150
         $after=ReadTabs
         $selected=@($after | Where-Object { $_.identity -eq $target.identity -and $_.selected })
         if ($selected.Count -ne 1) { throw 'Tab selection verify nahi hui; koi close nahi hua.' }
+        if ($request.operation -eq 'read') {
+            $docCondition=New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Document)
+            $documents=@()
+            for ($readRetry=0;$readRetry -lt 8;$readRetry++) {
+                $documents=@($root.FindAll([Windows.Automation.TreeScope]::Descendants,$docCondition) | Where-Object { -not $_.Current.IsOffscreen })
+                if ($documents.Count -gt 0) { break }
+                Start-Sleep -Milliseconds 200
+            }
+            # Read the top-level page only, not unrelated browser chrome, hidden
+            # tabs, password fields, or an arbitrarily selected embedded frame.
+            $pages=@($documents | Where-Object {
+                $parent=[Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($_)
+                $nested=$false
+                for ($depth=0;$depth -lt 35 -and $null -ne $parent -and -not $parent.Equals($root);$depth++) {
+                    if ($parent.Current.ControlType -eq [Windows.Automation.ControlType]::Document) { $nested=$true;break }
+                    $parent=[Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($parent)
+                }
+                -not $nested
+            })
+            # Chromium can retain the previously selected document with
+            # IsOffscreen=False. Never read it as the newly selected tab.
+            $pages=@($pages | Where-Object { $_.Current.Name -ceq $target.title })
+            if ($pages.Count -ne 1) { throw 'Selected Chrome page ka unique readable document nahi mila. Page load hone dein ya screen padho boliye.' }
+            $textPattern=$null
+            if (-not $pages[0].TryGetCurrentPattern([Windows.Automation.TextPattern]::Pattern,[ref]$textPattern)) { throw 'Is Chrome page ka accessible text available nahi hai. Screen padho boliye.' }
+            $text=$textPattern.DocumentRange.GetText(16000)
+            if ([string]::IsNullOrWhiteSpace($text)) { throw 'Selected Chrome page mein readable text nahi mila.' }
+            $current=ReadTabs
+            if (@($current | Where-Object { $_.identity -eq $target.identity -and $_.selected -and $_.title -eq $target.title }).Count -ne 1) { throw 'Read karte waqt Chrome tab badal gaya. Result discard kiya.' }
+            @{ok=$true;verified=$true;title=$target.title;text=$text;source='Chrome accessibility';truncated=($text.Length -ge 16000)} | ConvertTo-Json -Depth 5 -Compress
+            return
+        }
         @{ok=$true;verified=$true;title=$target.title;tabs=(TabList $after)} | ConvertTo-Json -Depth 5 -Compress
         return
     }

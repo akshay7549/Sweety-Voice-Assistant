@@ -7,7 +7,7 @@
 
 ## Meet Sweety
 
-**Version 1.0.1:** the approved cyan/violet S-microphone logo now identifies the app window, tray, taskbar, Desktop/Start shortcuts and Windows installer. Existing settings and accounts are preserved during the update.
+**Version 1.0.2:** automatic recovery reads back uncertain app actions before continuing, regular Chrome tabs can be read, microphone readiness/noise handling and WhatsApp draft verification are improved, and a separate smaller Lite installer plus verified update downloads are available. Existing settings and accounts are preserved. See [validation and limits](docs/WINDOWS-ACCEPTANCE-102.md).
 
 Sweety is a personal Windows voice assistant project by [Akshay Kumar](https://github.com/akshay7549). It brings Hindi/Hinglish conversation, a compact wake-word microphone toolbar, and supported desktop workflows into one application.
 
@@ -17,7 +17,11 @@ This repository contains the clean Windows source, tests, build scripts and guid
 
 ## Download the application
 
-Open [the latest release](https://github.com/akshay7549/Sweety-Voice-Assistant/releases/latest). Download all three files into **the same folder**:
+Open [the latest release](https://github.com/akshay7549/Sweety-Voice-Assistant/releases/latest).
+
+**Smaller download:** `Sweety-Setup-Lite.exe` is a standalone installer of about **299 MB**. It bundles Python and offline Hindi/English speech recognition. Gemini conversations need your own key and Internet; the large offline conversation model is excluded. Existing installed models are preserved when updating. [Updates and signing](docs/UPDATES-AND-SIGNING.md).
+
+**Full offline edition:** download all three files into **the same folder**:
 
 | File | Purpose |
 | --- | --- |

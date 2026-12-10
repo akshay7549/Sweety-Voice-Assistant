@@ -107,6 +107,7 @@ class App:
         self.download_announce_pending = False
         root.after(3000, self.poll_download_alert)
         root.after(1200,self.update_alert_listener)
+        root.after(12000,self.check_release_update)
         if self.store.data.get('phone_notifications'):root.after(1500,self.start_bridge)
         if self.use_saved_credential:
             for delay in (700,5000,15000):root.after(delay,lambda:self.refresh_credential() if not self.closed else None)
@@ -675,6 +676,18 @@ class App:
         result=json.loads(powershell((scripts/'read-explorer-selection.ps1').read_text(encoding='utf-8-sig'),input_text=json.dumps({'hwnd':identity['hwnd'],'folder_only':folder_only})))
         if window_identity(identity['hwnd'])!=identity:raise RuntimeError('Explorer window badal gayi. Dobara select karke bolo.')
         return result
+
+    def check_release_update(self):
+        if self.closed or not self.store.data.get('check_updates_on_startup',True):return
+        def check():
+            try:
+                from .updates import check_cached
+                from .branding import VERSION
+                offer=check_cached(VERSION,self.store.directory)
+            except Exception:return  # Offline/rate-limit failures do not affect voice or tasks.
+            if offer['update_available']:
+                self.ui(lambda:self.append('Sweety','Update '+offer['version']+' available. EL Studio → Updates mein verified installer download kar sakte hain.') if not self.closed else None)
+        threading.Thread(target=check,daemon=True,name='sweety-update-check').start()
 
     def record_live_activity(self, heard, action, result):
         if self.store.data.get('activity_enabled', True):

@@ -42,9 +42,15 @@ def execute(request,state=None):
                     break
         root=client.ElementFromHandle(selected)
         if root.CurrentProcessId!=int(request['pid']):raise RuntimeError('App control window identity changed')
-        elements=root.FindAll(4,client.CreateTrueCondition())
+        labels=request.get('labels')
+        condition=client.CreateTrueCondition()
+        if labels is not None:
+            if not isinstance(labels,list) or not 1<=len(labels)<=12 or any(not isinstance(label,str) or not label or len(label)>150 for label in labels):raise ValueError('Invalid control label filter')
+            condition=client.CreatePropertyCondition(30005,labels[0])
+            for label in labels[1:]:condition=client.CreateOrCondition(condition,client.CreatePropertyCondition(30005,label))
+        elements=root.FindAll(4,condition)
         if elements.Length>5000:raise RuntimeError('App control tree too large')
-        records=[];items=[dict(id='window.'+'.'.join(map(str,root.GetRuntimeId())),name=root.CurrentName,role='Window',activate=False,edit=False)]
+        records=[];seen=set();items=[dict(id='window.'+'.'.join(map(str,root.GetRuntimeId())),name=root.CurrentName,role='Window',activate=False,edit=False)]
         roles={50000:'Button',50002:'CheckBox',50004:'Edit',50005:'Hyperlink',50007:'ListItem',50011:'MenuItem',50013:'RadioButton',50020:'Text',50030:'Document',50032:'Window',50033:'Pane'}
         arithmetic={'Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Plus','Minus','Multiply by','Divide by','Equals','Decimal separator','Clear','Clear entry','Backspace'}
         processes={}
@@ -53,6 +59,9 @@ def execute(request,state=None):
             try:
                 if element.CurrentIsOffscreen or not element.CurrentIsControlElement or not element.CurrentIsEnabled or element.CurrentIsPassword:continue
                 name=element.CurrentName or '';role=roles.get(element.CurrentControlType,'Control')
+                identity='.'.join(map(str,element.GetRuntimeId()))
+                if identity in seen:continue
+                seen.add(identity)
                 if request.get('calculator') and not ((role=='Button' and name in arithmetic) or (role=='Text' and re.fullmatch(r'Display is [-+0-9,.Ee ]+',name))):continue
                 legacy=None;old_edit=old_invoke=False
                 if role not in ('Text','Window'):
@@ -83,7 +92,7 @@ def execute(request,state=None):
                     if request['mode']!='inspect' and (request['mode']!='activate' or role!='Button' or name not in arithmetic):continue
                 if not name and can_set:name=element.CurrentAutomationId or ''
                 if not name and not can_set:continue
-                record=dict(id='.'.join(map(str,element.GetRuntimeId())),name=name,role=role,activate=bool(invoke or toggle or expand or select or old_invoke),edit=can_set,automation_id=element.CurrentAutomationId or '')
+                record=dict(id=identity,name=name,role=role,activate=bool(invoke or toggle or expand or select or old_invoke),edit=can_set,automation_id=element.CurrentAutomationId or '')
                 if can_set:
                     current=(value.CurrentValue if value and not value.CurrentIsReadOnly else legacy.CurrentValue) or ''
                     record['value_digest']=hashlib.sha256(current.encode('utf-8')).hexdigest()

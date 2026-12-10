@@ -69,6 +69,7 @@ class Studio:
         ttk.Label(head,text='SWEETY',font=('Segoe UI',28,'bold'),foreground=FG).pack(side='left')
         ttk.Label(head,text='PERSONAL DESKTOP  /  VOICE · VISION · TOOLS',foreground=ACCENT).pack(side='left',padx=25)
         ttk.Button(head,text='Workspace',command=self.workspace).pack(side='right')
+        ttk.Button(head,text='Updates',command=self.open_updates).pack(side='right',padx=6)
         main=ttk.Frame(parent,padding=16);main.pack(fill='both',expand=True)
         left=ttk.Frame(main,width=320);left.pack(side='left',fill='y',padx=(0,20));left.pack_propagate(False)
         self.avatar=Avatar(left);self.avatar.configure(height=240);self.avatar.pack(fill='x')
@@ -99,6 +100,20 @@ class Studio:
     def open(self,tool,query=''):
         self.app.root.deiconify();self.app.tabs.select(self.parent)
         return getattr(self,'open_'+tool)() if not query else getattr(self,'open_'+tool)(query)
+    def open_updates(self):
+        from . import updates
+        from .branding import VERSION
+        w=ToolWindow(self,'Sweety updates','Official GitHub releases. Download checks SHA-256; setup runs only when you open it. Quit Sweety before installing.')
+        w.field('Download folder',str(Path.home()/'Downloads'),pick='folder')
+        enabled=tk.BooleanVar(value=self.app.store.data.get('check_updates_on_startup',True))
+        def save_auto():
+            self.app.store.data['check_updates_on_startup']=enabled.get();self.app.store.save()
+        ttk.Checkbutton(w.form,text='Check official releases automatically after startup (once daily)',variable=enabled,command=save_auto).pack(anchor='w',pady=8)
+        w.go('Check for updates',lambda _:updates.check(VERSION))
+        def download(values):
+            return updates.download(updates.check(VERSION),values['Download folder'],
+                                    cancelled=self.app.actions.stop_event.is_set,progress=self.app.update_task_progress)
+        w.go('Download verified update',download)
     def open_voice(self):
         w=ToolWindow(self,'Voice & identity','Custom names affect conversation/display. Wake phrases remain Hey Sweety / Bolo Sweety. Key values stay hidden.')
         w.field('Assistant name',self.app.store.data.get('assistant_name','Sweety'));w.field('Your name',self.app.store.data.get('owner_name',''))

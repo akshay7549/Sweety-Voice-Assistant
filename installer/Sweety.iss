@@ -12,8 +12,8 @@
 [Setup]
 AppId={{6B50E142-301B-44EC-BC63-D504278DA21D}
 AppName=Sweety Assistant
-AppVersion=1.0.1
-AppVerName=Sweety Assistant 1.0.1
+AppVersion=1.0.2
+AppVerName=Sweety Assistant 1.0.2
 AppPublisher=Sweety
 DefaultDirName={localappdata}\Programs\Sweety
 DefaultGroupName=Sweety
@@ -22,7 +22,11 @@ ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0
 OutputDir={#OutputDir}
+#ifdef Lite
+OutputBaseFilename=Sweety-Setup-Lite
+#else
 OutputBaseFilename=Sweety-Setup
+#endif
 #ifdef GitHubRelease
 DiskSpanning=yes
 DiskSliceSize=1500000000
@@ -43,14 +47,23 @@ InfoAfterFile=AFTER-INSTALL.txt
 Uninstallable=yes
 
 [Types]
+#ifndef Lite
 Name: "full"; Description: "Full assistant with offline Hindi/English speech and offline AI"
+#endif
 Name: "compact"; Description: "Voice assistant for Gemini Live (offline chat model excluded)"
 Name: "custom"; Description: "Custom installation"; Flags: iscustom
 
 [Components]
+#ifdef Lite
+Name: "core"; Description: "Sweety application"; Types: compact custom; Flags: fixed
+Name: "speech"; Description: "Offline Hindi/English speech recognition"; Types: compact custom; Flags: fixed
+#else
 Name: "core"; Description: "Sweety application"; Types: full compact custom; Flags: fixed
 Name: "speech"; Description: "Offline Hindi/English speech recognition"; Types: full compact custom; Flags: fixed
+#endif
+#ifndef Lite
 Name: "brain"; Description: "Offline conversation model (about 2.4 GB)"; Types: full
+#endif
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a Desktop shortcut"
@@ -60,8 +73,10 @@ Name: "wakeword"; Description: "Enable local microphone listening for Hey Sweety
 [Files]
 Source: "{#PayloadDir}\app\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: core
 Source: "{#PayloadDir}\speech\*"; DestDir: "{app}\speech"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: speech
+#ifndef Lite
 Source: "{#PayloadDir}\brain\assistant.gguf"; DestDir: "{app}\brain"; Flags: ignoreversion nocompression; Components: brain
 Source: "{#PayloadDir}\brain\*"; Excludes: "assistant.gguf"; DestDir: "{app}\brain"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: brain
+#endif
 Source: "{#PayloadDir}\redist\VC_redist.x64.exe"; Flags: dontcopy
 Source: "{#PayloadDir}\INSTALL-README.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PayloadDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion

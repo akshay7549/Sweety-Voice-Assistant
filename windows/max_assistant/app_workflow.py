@@ -164,8 +164,10 @@ def run_workflow(action, observe_or_act, stopped, wait, checkpoint=None, *, on_c
         except PermissionError:
             raise
         except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as error:
-            if getattr(error,'attempted',True) is False and recoveries>0 and not stopped():
-                progress(f'{app}: control badla tha — screen dobara dekhkar wahi step kar rahi hoon')
+            recoverable=(getattr(error,'attempted',True) is False
+                         or (checkpoint.input_uncertain and (setting or checkpoint.expected_after_input)))
+            if recoverable and recoveries>0 and not stopped():
+                progress(f'{app}: screen dobara dekhkar pichhle step ka result verify kar rahi hoon')
                 wait(.25)
                 return run_workflow(action,observe_or_act,stopped,wait,checkpoint,on_change=on_change,progress=progress,recoveries=recoveries-1)
             raise RuntimeError(f'{app}: {completed}/{len(steps)} steps complete. Step {number} ({step["label"]}): {error}') from error

@@ -47,13 +47,16 @@ public static class WorkflowEditorFixture {
             target=app.actions.focus_app(title,read_only=True,wait_seconds=10)
             initial=request_controls(app.voice.script_dir,target,'inspect')['controls']
             if not any(item['name']=='Body' and item['edit'] for item in initial):raise RuntimeError('Native editor field unavailable')
-            counts=Counter();method=app.run_app_control
+            counts=Counter();method=app.run_app_control;lost_response=[False]
             def interrupted(action,generation,**kwargs):
+                if action.kind=='app_controls' and lost_response[0]:raise RuntimeError('Injected observation outage until runner restart')
                 if action.kind!='app_controls':
                     observed=app.control_observations[action.args['app'].casefold()][2]
                     name=next(item['name'] for item in observed if item['id']==action.args['id'])
                     result=method(action,generation,**kwargs);counts[name]+=1
-                    if name=='File name':raise OSError('Injected lost response after verified field write')
+                    if name=='File name':
+                        lost_response[0]=True
+                        raise OSError('Injected lost response after verified field write')
                     return result
                 return method(action,generation,**kwargs)
             app.run_app_control=interrupted

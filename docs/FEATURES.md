@@ -15,7 +15,7 @@
 | Screen | Requested OCR, screenshots, visible controls and optional cloud analysis | Desktop access and supported target; cloud screen analysis transmits requested content |
 | Files/documents | Folder navigation, bounded workspace operations, read-only previews, document/report tools | Formats and permissions vary; arbitrary executable execution is not a file preview |
 | Reminders | Persistent app reminder schedules, notifications and snooze | On-time app alerts require Windows awake and Sweety running |
-| Separate native alarm | Optional current-user Task Scheduler wake alarm with Indian voice requirement | Hardware/firmware/power policies apply; exact sleep wake timing is not verified |
+| Separate native alarm | Optional current-user Task Scheduler wake alarm with Indian female voice, five repetitions and bounded missed-start catch-up | Automatic resume and five spoken repetitions confirmed on the development laptop; other hardware/firmware/power policies need their own test |
 | System controls | Supported audio, brightness, process and device tools | Hardware and access level determine availability |
 
 ## Examples

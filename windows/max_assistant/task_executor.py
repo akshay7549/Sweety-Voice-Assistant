@@ -126,7 +126,7 @@ class TaskExecutor:
         elif k in ('browser_list_tabs','browser_select_tab','browser_close_tab','browser_read_tab'):
             from .chrome_tabs import tab_action,ChromeTabError
             existing=self.browser is not None and not self.browser.closed.is_set()
-            operation='list' if k=='browser_list_tabs' else 'close' if k=='browser_close_tab' else 'select'
+            operation='list' if k=='browser_list_tabs' else 'close' if k=='browser_close_tab' else 'read' if k=='browser_read_tab' else 'select'
             if existing and self.browser.headless:
                 result=self.browser.call(k,a)
             else:
@@ -140,8 +140,8 @@ class TaskExecutor:
               else:
                 managed=result.pop('profile_matches',False)
                 if k=='browser_read_tab':
-                    if not existing or not managed:raise ValueError('Normal Chrome tab select hua. Text padhne ke liye screen padho boliye, ya URL Sweety browser mein kholiye.')
-                    result=self.browser.call('browser_read_current',{})
+                    if existing and managed:
+                        result=self.browser.call('browser_read_current',{})
         elif k == 'browser_skip_ad':
             # Do not open a new blank browser when music is in an existing window.
             if self.browser is not None and not self.browser.closed.is_set():

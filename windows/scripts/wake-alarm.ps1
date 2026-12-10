@@ -22,6 +22,14 @@ try {
             if ($state.spoken_count -ge $config.repeat_count) { exit 0 }
         }
     }
+    if ($config.mode -eq 'daily') {
+        $due=(Get-Date).Date.Add([DateTime]::ParseExact([string]$config.time,'HH:mm',[Globalization.CultureInfo]::InvariantCulture).TimeOfDay)
+        $late=((Get-Date)-$due).TotalSeconds
+        $limit=600
+        if($null -ne $config.maximum_late_minutes){$limit=[Math]::Min(600,[Math]::Max(0,[int]$config.maximum_late_minutes*60))}
+        $state.scheduled_local=$due.ToString('o');$state.late_seconds=[Math]::Round($late)
+        if($late -lt 0 -or $late -gt $limit){$state.status='skipped-outside-alarm-window';Save-State $state;exit 0}
+    }
     Save-State $state
     Add-Type -AssemblyName System.Speech
     Add-Type -TypeDefinition @'

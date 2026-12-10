@@ -2,9 +2,11 @@
 
 ## 1. Windows application download karein
 
-[Latest Release](https://github.com/akshay7549/Sweety-Voice-Assistant/releases/latest) kholein. `Sweety-Setup.exe`, `Sweety-Setup-1.bin` aur `Sweety-Setup-2.bin` teenon ko ek hi folder mein download karein. Naam na badlein. Total download lagbhag 2.81 GB hai. Sirf chhoti EXE download karne se installation complete nahi hogi.
+[Latest Release](https://github.com/akshay7549/Sweety-Voice-Assistant/releases/latest) kholein. Chhote standalone setup ke liye **`Sweety-Setup-Lite.exe`** download karein (lagbhag 299 MB). Ismein offline speech hai; AI conversation ke liye apni Gemini key/Internet chahiye. Bade offline AI model ko Lite mein include nahi kiya gaya hai.
 
-`Sweety-Setup.exe` double-click karein. Full installation mein offline conversation model bhi select kar sakte hain. Installer Python aur required runtime files bundle karta hai; Microsoft runtime ki zaroorat hone par Windows administrator approval maang sakta hai. Installer unsigned hai. Published SHA-256 hashes se files verify kar sakte hain.
+Full offline edition ke liye `Sweety-Setup.exe`, `Sweety-Setup-1.bin` aur `Sweety-Setup-2.bin` teenon ko ek hi folder mein download karein. Naam na badlein. Total download lagbhag 2.81 GB hai. Full edition ki sirf chhoti launcher EXE se installation complete nahi hogi. Lite EXE alag standalone installer hai.
+
+Apni edition ki Setup EXE double-click karein. Full installation mein offline conversation model bhi select kar sakte hain. Installer Python aur required runtime files bundle karta hai; Microsoft runtime ki zaroorat hone par Windows administrator approval maang sakta hai. Installer unsigned hai. Published SHA-256 hashes se files verify kar sakte hain.
 
 ## 2. Microphone aur output select karein
 

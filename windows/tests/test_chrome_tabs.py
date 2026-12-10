@@ -42,6 +42,14 @@ class ChromeTabs(unittest.TestCase):
                 with patch('max_assistant.chrome_tabs.tab_action',side_effect=ChromeTabError('uncertain',attempted=attempted,profile_matches=True)):
                     with self.assertRaises(ChromeTabError):executor.execute(Action('browser_close_tab',{'tab':tab}))
             executor.browser.call.assert_not_called()
+    def test_normal_chrome_tab_is_read_without_opening_another_browser(self):
+        with tempfile.TemporaryDirectory() as directory:
+            executor=self.executor(directory)
+            with patch('max_assistant.chrome_tabs.tab_action',return_value={'verified':True,'text':'Selected page only','profile_matches':False}) as native:
+                result=json.loads(executor.execute(Action('browser_read_tab',{'tab':'Example'})))
+            self.assertEqual(result['text'],'Selected page only')
+            self.assertEqual(native.call_args.args,('read','Example'))
+            self.assertIsNone(executor.browser)
 
     def test_headless_context_never_touches_native_tabs(self):
         with tempfile.TemporaryDirectory() as directory:

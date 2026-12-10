@@ -49,7 +49,7 @@ def choose_window(candidates,preferred=None):
 
 
 def tab_action(operation,tab='',*,preferred=None,managed_profile=None):
-    if operation not in ('list','select','close'):raise ValueError('Unsupported tab operation')
+    if operation not in ('list','select','close','read'):raise ValueError('Unsupported tab operation')
     if str(tab).strip().casefold() in ('all','all tabs','sab','saare','sare','सभी'):
         raise ChromeTabError('Ek command mein ek specific tab ka naam ya number boliye.')
     target=choose_window(windows(),preferred)

@@ -489,6 +489,7 @@ class Store:
             'battery_alerts': True,
             'disk_space_alerts': True,
             'download_alerts': True,
+            'check_updates_on_startup': True,
             'voice': True, 'wake_word': False, 'background_mode': True, 'recognition_language': '', 'model': 'gemini-3.5-flash-lite',
             'reminder_timezone': 'Asia/Kolkata',
             'file_root': str(Path.home() / 'Documents' / 'MaxELWorkspace'),

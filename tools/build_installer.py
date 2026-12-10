@@ -11,7 +11,7 @@ import sys
 import time
 import pefile
 
-VERSION='1.0.1'
+VERSION='1.0.2'
 
 ROOT=Path(__file__).resolve().parents[1]
 STAGE=ROOT/'build/installer-payload'
@@ -44,8 +44,8 @@ def version(path):
     finally:pe.close()
 
 
-def prepare(package,runtimes,redist):
-    expected=ROOT/'build/installer-payload'
+def prepare(package,runtimes,redist,*,lite=False):
+    expected=ROOT/('build/installer-payload-lite' if lite else 'build/installer-payload')
     if STAGE.resolve()!=expected.absolute() or STAGE.is_symlink() or STAGE.is_junction():raise RuntimeError('Invalid staging path')
     marker=STAGE/'.sweety-installer-staging'
     if STAGE.exists():
@@ -72,13 +72,13 @@ def prepare(package,runtimes,redist):
         if source.name=='ggml-base.bin' or source.name=='whisper-cli.exe' or source.suffix.casefold()=='.dll' or source.name.startswith('LICENSE') or source.name=='manifest.json':
             copy(source,'speech/'+relative.as_posix())
     brain=runtimes/'brain'
-    for source in sorted(brain.iterdir()):
+    for source in ([] if lite else sorted(brain.iterdir())):
         if source.is_file() and (source.name in ('assistant.gguf','llama-server.exe','manifest.json') or source.suffix.casefold()=='.dll' or source.name.startswith('LICENSE')):
             copy(source,'brain/'+source.name)
-    for component,model in (('speech','ggml-base.bin'),('brain','assistant.gguf')):
+    for component,model in ([('speech','ggml-base.bin')] if lite else [('speech','ggml-base.bin'),('brain','assistant.gguf')]):
         manifest=json.loads((runtimes/component/'manifest.json').read_text())
         if digest(STAGE/component/model)!=manifest['model_sha256']:raise RuntimeError(component+' model checksum mismatch')
-    if not (STAGE/'speech/Release/whisper-cli.exe').is_file() or not (STAGE/'brain/llama-server.exe').is_file():
+    if not (STAGE/'speech/Release/whisper-cli.exe').is_file() or (not lite and not (STAGE/'brain/llama-server.exe').is_file()):
         raise RuntimeError('Required offline executable absent')
     copy(redist,'redist/VC_redist.x64.exe')
     copy(ROOT/'installer/AFTER-INSTALL.txt','INSTALL-README.txt')
@@ -91,13 +91,14 @@ def prepare(package,runtimes,redist):
             'files':files,'payload_bytes':sum(item['bytes'] for item in files.values()),
             'minimum_msvc_version_ms':runtime_version[0],'minimum_msvc_version_ls':runtime_version[1],
             'microsoft_runtime_url':'https://aka.ms/vc14/vc_redist.x64.exe',
-            'personal_profiles_included':False,'offline_speech_included':True,'offline_conversation_included':True}
+            'personal_profiles_included':False,'offline_speech_included':True,'offline_conversation_included':not lite}
     (STAGE/'PAYLOAD-MANIFEST.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     print('Verified clean payload: '+str(len(files))+' files, '+str(round(report['payload_bytes']/1024**3,2))+' GiB',flush=True)
     return report
 
 
 def main():
+    global STAGE
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--compiler',type=Path,default=Path(os.environ.get('LOCALAPPDATA',''))/'Programs/Inno Setup 7/ISCC.exe')
     parser.add_argument('--package',type=Path,default=ROOT/'build/packaged-windows/Sweety-Assistant')
@@ -105,19 +106,22 @@ def main():
     parser.add_argument('--redist',type=Path,default=ROOT/'.tools/VC_redist.x64.exe')
     parser.add_argument('--reuse-staging',action='store_true')
     parser.add_argument('--stage-only',action='store_true')
+    parser.add_argument('--lite',action='store_true',help='Separate smaller installer without the 2.4 GB offline conversation model')
     parser.add_argument('--github-release',action='store_true',help='Build EXE plus data slices for GitHub Releases')
     args=parser.parse_args()
+    if args.lite:STAGE=ROOT/'build/installer-payload-lite'
     if not args.compiler.is_file():raise RuntimeError('Install official Inno Setup 7 first or pass --compiler')
     signature(args.redist,'Microsoft Corporation')
     if args.reuse_staging:
         report=json.loads((STAGE/'PAYLOAD-MANIFEST.json').read_text())
+        if report['offline_conversation_included'] == args.lite:raise RuntimeError('Staging edition differs; rebuild without --reuse-staging')
         for relative,meta in report['files'].items():
             path=STAGE/relative
             if not path.resolve().is_relative_to(STAGE.resolve()) or digest(path)!=meta['sha256']:raise RuntimeError('Reused payload verification failed')
             if relative.startswith('app/') and relative!='app/PYTHON-LICENSE.txt':
                 original=args.package/relative[4:]
                 if not original.is_file() or digest(original)!=meta['sha256']:raise RuntimeError('App build changed. Re-stage the installer payload.')
-    else:report=prepare(args.package,args.runtimes,args.redist)
+    else:report=prepare(args.package,args.runtimes,args.redist,lite=args.lite)
     if args.stage_only:return
     output=ROOT/'dist/github-release' if args.github_release else ROOT/'dist'
     output.mkdir(parents=True,exist_ok=True)
@@ -125,17 +129,18 @@ def main():
              '/DMinRuntimeMS='+str(report['minimum_msvc_version_ms']),'/DMinRuntimeLS='+str(report['minimum_msvc_version_ls']),
              str(ROOT/'installer/Sweety.iss')]
     if args.github_release:command.insert(1,'/DGitHubRelease')
+    if args.lite:command.insert(1,'/DLite')
     log=ROOT/'build/installer-compile.log'
     with log.open('w',encoding='utf-8') as stream:
         result=subprocess.run(command,stdout=stream,stderr=subprocess.STDOUT)
     if result.returncode:raise RuntimeError('Installer compilation failed. See build/installer-compile.log')
-    setup=output/'Sweety-Setup.exe'
+    setup=output/('Sweety-Setup-Lite.exe' if args.lite else 'Sweety-Setup.exe')
     checksum=digest(setup)
-    (output/'Sweety-Setup.sha256').write_text(checksum+'  Sweety-Setup.exe\n',encoding='ascii')
+    setup.with_suffix('.sha256').write_text(checksum+'  '+setup.name+'\n',encoding='ascii')
     artifact={'file':setup.name,'bytes':setup.stat().st_size,'sha256':checksum,'version':VERSION,
               'windows':'Windows 10/11 x64 (Intel/AMD)','signed':False,'payload_files':len(report['files']),
-              'offline_speech':True,'offline_conversation_model':True,'split_data_files':bool(args.github_release)}
-    (output/'Sweety-Setup.json').write_text(json.dumps(artifact,indent=2),encoding='utf-8')
+              'offline_speech':True,'offline_conversation_model':not args.lite,'split_data_files':bool(args.github_release)}
+    setup.with_suffix('.json').write_text(json.dumps(artifact,indent=2),encoding='utf-8')
     print(json.dumps(artifact,indent=2),flush=True)
 
 
