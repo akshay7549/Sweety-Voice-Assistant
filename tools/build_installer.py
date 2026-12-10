@@ -11,6 +11,8 @@ import sys
 import time
 import pefile
 
+VERSION='1.0.1'
+
 ROOT=Path(__file__).resolve().parents[1]
 STAGE=ROOT/'build/installer-payload'
 FORBIDDEN={'settings.json','contacts.json','conversation.sqlite3','activity.sqlite3','activity.jsonl','.env'}
@@ -85,7 +87,7 @@ def prepare(package,runtimes,redist):
     if python_license.is_file():copy(python_license,'app/PYTHON-LICENSE.txt')
     runtime_version=version(Path(os.environ['SystemRoot'])/'System32/msvcp140.dll')
     if version(redist)<runtime_version:raise RuntimeError('Download the latest Microsoft v14 Redistributable before building this installer.')
-    report={'product':'Sweety','version':'1.0.0','architecture':'x64','minimum_windows':'10',
+    report={'product':'Sweety','version':VERSION,'architecture':'x64','minimum_windows':'10',
             'files':files,'payload_bytes':sum(item['bytes'] for item in files.values()),
             'minimum_msvc_version_ms':runtime_version[0],'minimum_msvc_version_ls':runtime_version[1],
             'microsoft_runtime_url':'https://aka.ms/vc14/vc_redist.x64.exe',
@@ -103,6 +105,7 @@ def main():
     parser.add_argument('--redist',type=Path,default=ROOT/'.tools/VC_redist.x64.exe')
     parser.add_argument('--reuse-staging',action='store_true')
     parser.add_argument('--stage-only',action='store_true')
+    parser.add_argument('--github-release',action='store_true',help='Build EXE plus data slices for GitHub Releases')
     args=parser.parse_args()
     if not args.compiler.is_file():raise RuntimeError('Install official Inno Setup 7 first or pass --compiler')
     signature(args.redist,'Microsoft Corporation')
@@ -116,10 +119,12 @@ def main():
                 if not original.is_file() or digest(original)!=meta['sha256']:raise RuntimeError('App build changed. Re-stage the installer payload.')
     else:report=prepare(args.package,args.runtimes,args.redist)
     if args.stage_only:return
-    output=ROOT/'dist';output.mkdir(exist_ok=True)
+    output=ROOT/'dist/github-release' if args.github_release else ROOT/'dist'
+    output.mkdir(parents=True,exist_ok=True)
     command=[str(args.compiler),'/DPayloadDir='+str(STAGE),'/DOutputDir='+str(output),
              '/DMinRuntimeMS='+str(report['minimum_msvc_version_ms']),'/DMinRuntimeLS='+str(report['minimum_msvc_version_ls']),
              str(ROOT/'installer/Sweety.iss')]
+    if args.github_release:command.insert(1,'/DGitHubRelease')
     log=ROOT/'build/installer-compile.log'
     with log.open('w',encoding='utf-8') as stream:
         result=subprocess.run(command,stdout=stream,stderr=subprocess.STDOUT)
@@ -127,9 +132,9 @@ def main():
     setup=output/'Sweety-Setup.exe'
     checksum=digest(setup)
     (output/'Sweety-Setup.sha256').write_text(checksum+'  Sweety-Setup.exe\n',encoding='ascii')
-    artifact={'file':setup.name,'bytes':setup.stat().st_size,'sha256':checksum,'version':'1.0.0',
+    artifact={'file':setup.name,'bytes':setup.stat().st_size,'sha256':checksum,'version':VERSION,
               'windows':'Windows 10/11 x64 (Intel/AMD)','signed':False,'payload_files':len(report['files']),
-              'offline_speech':True,'offline_conversation_model':True}
+              'offline_speech':True,'offline_conversation_model':True,'split_data_files':bool(args.github_release)}
     (output/'Sweety-Setup.json').write_text(json.dumps(artifact,indent=2),encoding='utf-8')
     print(json.dumps(artifact,indent=2),flush=True)
 

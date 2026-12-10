@@ -13,10 +13,9 @@ EXCLUDED = {'.venv', 'venv', '.tools', 'runtime', 'vendor', 'build', 'dist', '__
 
 
 def github_windows_files():
-    root_files = ('.gitignore', 'setup-windows.ps1', 'build-windows.ps1', 'build-installer.ps1',
-                  'Start-Sweety.cmd', 'start-windows.cmd', 'docs/GITHUB-WINDOWS.md',
-                  'docs/DEPENDENCIES.md','docs/INSTALL-WINDOWS.md')
-    tool_files = ('package_project.py', 'setup_wake_alarm.ps1', 'sleep_alarm_probe.ps1', 'setup_offline_speech.py', 'setup_conversation.py',
+    root_files = ('.gitignore', '.gitattributes', 'README.md', 'CONTRIBUTING.md', 'setup-windows.ps1', 'build-windows.ps1', 'build-installer.ps1',
+                  'Start-Sweety.cmd', 'start-windows.cmd')
+    tool_files = ('package_project.py', 'verify_branding.py', 'setup_wake_alarm.ps1', 'sleep_alarm_probe.ps1', 'setup_offline_speech.py', 'setup_conversation.py',
                   'setup_gemini_key.py', 'enable-autostart.ps1', 'smoke_windows.py','test_app_workflow_windows.py','test_app_dialog_workflow_windows.py','build_installer.py','test-installer.ps1','test_music_windows.py','test_stop_native.py','test_reminders_windows.py','test_browser_media_windows.py','test_chrome_tabs_windows.py','test_volume_stability_windows.py','test_speech_gate_windows.py')
     for relative in (*root_files, *(f'tools/{name}' for name in tool_files)):
         path = ROOT / relative
@@ -26,6 +25,12 @@ def github_windows_files():
     for path in sorted((ROOT/'installer').glob('*')):
         if path.is_file() and not path.is_symlink() and path.suffix.lower() in ('.iss','.txt'):
             yield path
+    for base, directories, names in os.walk(ROOT / 'docs', followlinks=False):
+        directories[:] = sorted(d for d in directories if not (Path(base)/d).is_symlink() and not (Path(base)/d).is_junction())
+        for name in sorted(names):
+            path=Path(base)/name
+            if path.is_file() and not path.is_symlink() and path.suffix.lower() in ('.md','.svg','.png'):
+                yield path
     for base, directories, names in os.walk(ROOT / 'windows', followlinks=False):
         directories[:] = sorted(d for d in directories if d.casefold() not in EXCLUDED
                                 and not (Path(base) / d).is_symlink()
@@ -76,7 +81,6 @@ def make_github_windows_zip():
     for path in github_windows_files():
         relative = path.relative_to(ROOT).as_posix()
         files[relative] = github_content(path)
-    files['README.md'] = files['docs/GITHUB-WINDOWS.md']
     manifest = {name: {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
                 for name, data in sorted(files.items())}
     files['SOURCE-MANIFEST.json'] = json.dumps(manifest, indent=2).encode('utf-8')

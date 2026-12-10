@@ -43,7 +43,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build-installer.ps1 -S
 
 The default builder expects the compiler under the current user's `Programs/Inno Setup 7` directory; `tools/build_installer.py` accepts an explicit `--compiler` path. Speech and conversation runtimes must be present under the Windows distribution directory. Output is `dist/Sweety-Setup.exe` with metadata/checksum files.
 
-For GitHub Releases, the Inno script also accepts the `GitHubRelease` compile-time define and emits a setup EXE plus data slices smaller than the per-asset upload limit. Use the same verified payload and preserve all original slice filenames. The distributed release provides the full application through this layout.
+For GitHub Releases, run `build-installer.ps1 -SkipAppBuild -ReuseStaging -GitHubRelease` after the standard installer build. This uses the same verified payload and emits a setup EXE plus data slices smaller than the per-asset upload limit. Preserve all original slice filenames. The distributed release provides the full application through this layout.
+
+Branding assets are `windows/assets/sweety.ico` (multi-size Windows icon), `windows/assets/sweety.png` (app header) and `docs/assets/sweety-logo.png` (approved source artwork). EXE version resources are in `windows/version_info.txt`; keep installer and application versions in sync when releasing.
 
 ## Repository layout
 

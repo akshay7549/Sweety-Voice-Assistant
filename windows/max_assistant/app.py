@@ -34,6 +34,7 @@ from .desktop_alerts import DesktopAlerts
 from .task_executor import TaskExecutor
 from .action_catalog import ACTIONS as EXECUTABLE_ACTIONS
 from .activity import Activity, recorded_request
+from .branding import set_windows_app_id
 
 
 class App:
@@ -91,8 +92,8 @@ class App:
         self.background_session = False
         self.audio_resume_job = None
         self.assets = Path(__file__).resolve().parent / 'assets' if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent.parent / 'assets'
-        if (self.assets / 'max.ico').exists():
-            root.iconbitmap(str(self.assets / 'max.ico'))
+        if (self.assets / 'sweety.ico').exists():
+            root.iconbitmap(default=str(self.assets / 'sweety.ico'))
         self._build()
         from .battery_alert import BatteryAlert
         self.battery_alert = BatteryAlert()
@@ -111,10 +112,10 @@ class App:
             for delay in (700,5000,15000):root.after(delay,lambda:self.refresh_credential() if not self.closed else None)
         if desktop_integration:
             self.panel = AssistantPanel(root, self.listen, self.show_window, self.stop, history=self.show_activity)
-            if (self.assets / 'max.ico').exists():
-                self.panel.window.iconbitmap(str(self.assets / 'max.ico'))
+            if (self.assets / 'sweety.ico').exists():
+                self.panel.window.iconbitmap(str(self.assets / 'sweety.ico'))
             self.status.trace_add('write', lambda *_: self.panel.status.set(self.status.get()))
-            self.tray = NativeTray(lambda event: self.ui(lambda: self.tray_event(event)), self.assets / 'max.ico')
+            self.tray = NativeTray(lambda event: self.ui(lambda: self.tray_event(event)), self.assets / 'sweety.ico')
             if self.tray.error:
                 self.append('Background mode', 'Tray unavailable: ' + self.tray.error)
         self.wake = WakeListener(self.voice, lambda event, ticket, data: self.ui(lambda: self.wake_event(event, ticket, data)))
@@ -146,6 +147,9 @@ class App:
         self.root.configure(bg='#111827')
         header = ttk.Frame(self.root, padding=16)
         header.pack(fill='x')
+        if (self.assets / 'sweety.png').exists():
+            self.brand_logo = tk.PhotoImage(file=str(self.assets / 'sweety.png')).subsample(6, 6)
+            ttk.Label(header, image=self.brand_logo).pack(side='left', padx=(0, 10))
         ttk.Label(header, text='SWEETY', font=('Segoe UI', 25, 'bold')).pack(side='left')
         ttk.Label(header, text='  Your voice. Your devices. Your permissions.').pack(side='left')
         ttk.Button(header, text='STOP', command=self.stop).pack(side='right', padx=4)
@@ -2316,6 +2320,7 @@ def main():
             if not args.background:
                 guard.signal_show(assistant=args.assistant)
             return
+        set_windows_app_id()
         root = tk.Tk()
         if args.background or args.assistant:
             root.withdraw()

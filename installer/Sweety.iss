@@ -12,8 +12,8 @@
 [Setup]
 AppId={{6B50E142-301B-44EC-BC63-D504278DA21D}
 AppName=Sweety Assistant
-AppVersion=1.0.0
-AppVerName=Sweety Assistant 1.0.0
+AppVersion=1.0.1
+AppVerName=Sweety Assistant 1.0.1
 AppPublisher=Sweety
 DefaultDirName={localappdata}\Programs\Sweety
 DefaultGroupName=Sweety
@@ -30,7 +30,7 @@ DiskSliceSize=1500000000
 Compression=zip/6
 SolidCompression=no
 WizardStyle=modern
-SetupIconFile={#PayloadDir}\app\_internal\max_assistant\assets\max.ico
+SetupIconFile={#PayloadDir}\app\_internal\max_assistant\assets\sweety.ico
 UninstallDisplayIcon={app}\Sweety-Assistant.exe
 AppMutex=Local\MaxELAssistant.Instance.v1
 SetupMutex=Local\Sweety.Installer.v1
@@ -68,10 +68,10 @@ Source: "{#PayloadDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignore
 Source: "{#PayloadDir}\PAYLOAD-MANIFEST.json"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\Sweety Assistant"; Filename: "{app}\Sweety-Assistant.exe"; WorkingDir: "{app}"
+Name: "{group}\Sweety Assistant"; Filename: "{app}\Sweety-Assistant.exe"; WorkingDir: "{app}"; IconFilename: "{app}\_internal\max_assistant\assets\sweety.ico"; AppUserModelID: "Sweety.Assistant.Desktop"
 Name: "{group}\Uninstall Sweety"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\Sweety Assistant"; Filename: "{app}\Sweety-Assistant.exe"; WorkingDir: "{app}"; Tasks: desktopicon
-Name: "{userstartup}\Sweety Assistant"; Filename: "{app}\Sweety-Assistant.exe"; Parameters: "--background"; WorkingDir: "{app}"; Tasks: startup
+Name: "{autodesktop}\Sweety Assistant"; Filename: "{app}\Sweety-Assistant.exe"; WorkingDir: "{app}"; Tasks: desktopicon; IconFilename: "{app}\_internal\max_assistant\assets\sweety.ico"; AppUserModelID: "Sweety.Assistant.Desktop"
+Name: "{userstartup}\Sweety Assistant"; Filename: "{app}\Sweety-Assistant.exe"; Parameters: "--background"; WorkingDir: "{app}"; Tasks: startup; IconFilename: "{app}\_internal\max_assistant\assets\sweety.ico"; AppUserModelID: "Sweety.Assistant.Desktop"
 
 [Run]
 Filename: "{app}\Sweety-Assistant.exe"; WorkingDir: "{app}"; Description: "Open Sweety to check microphone and configure optional Gemini Live"; Flags: nowait postinstall skipifsilent

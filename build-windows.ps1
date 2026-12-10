@@ -5,7 +5,7 @@ Set-Location $PSScriptRoot
 try {
     # PyInstaller writes progress to stderr even when the build succeeds.
     $ErrorActionPreference = 'Continue'
-    & '.\.venv\Scripts\python.exe' -m PyInstaller --noconfirm --onedir --windowed --name Sweety-Assistant --distpath build/packaged-windows --icon windows/assets/max.ico --paths windows --paths vendor --add-data 'windows/scripts;max_assistant/scripts' --add-data 'windows/assets;max_assistant/assets' --additional-hooks-dir windows/hooks --copy-metadata webrtcvad-wheels --hidden-import _webrtcvad --collect-all tzdata --collect-all cryptography --collect-all google.genai --collect-all comtypes --collect-all pycaw --collect-all playwright --collect-all greenlet --collect-all pyee windows/main.py
+    & '.\.venv\Scripts\python.exe' -m PyInstaller --noconfirm --onedir --windowed --name Sweety-Assistant --distpath build/packaged-windows --icon windows/assets/sweety.ico --version-file windows/version_info.txt --paths windows --paths vendor --add-data 'windows/scripts;max_assistant/scripts' --add-data 'windows/assets;max_assistant/assets' --additional-hooks-dir windows/hooks --copy-metadata webrtcvad-wheels --hidden-import _webrtcvad --collect-all tzdata --collect-all cryptography --collect-all google.genai --collect-all comtypes --collect-all pycaw --collect-all playwright --collect-all greenlet --collect-all pyee windows/main.py
     $buildExit = $LASTEXITCODE
 } finally {
     $ErrorActionPreference = 'Stop'

@@ -2,9 +2,12 @@
 
 <p align="center"><strong>Speak in Hindi or Hinglish. Let Sweety help with everyday Windows tasks.</strong></p>
 <p align="center">Windows 10/11 x64 · Python 3.14 · Local speech · Optional Gemini Live</p>
+<p align="center"><img src="docs/assets/sweety-logo.png" alt="Sweety S microphone application logo" width="96"></p>
 <p align="center"><a href="https://github.com/akshay7549/Sweety-Voice-Assistant/releases/latest">Download Windows app</a> · <a href="docs/QUICKSTART.md">Installation guide</a> · <a href="docs/FEATURES.md">Features</a> · <a href="docs/ARCHITECTURE.md">Architecture</a></p>
 
 ## Meet Sweety
+
+**Version 1.0.1:** the approved cyan/violet S-microphone logo now identifies the app window, tray, taskbar, Desktop/Start shortcuts and Windows installer. Existing settings and accounts are preserved during the update.
 
 Sweety is a personal Windows voice assistant project by [Akshay Kumar](https://github.com/akshay7549). It brings Hindi/Hinglish conversation, a compact wake-word microphone toolbar, and supported desktop workflows into one application.
 
