@@ -12,8 +12,8 @@
     "sha256": "e8b0e27b016be2f254ca7e10f0a761f132cb24e3ed44197ecc6448447fbd2ace"
   },
   "README.md": {
-    "bytes": 7397,
-    "sha256": "e46bba5779dbcf756061fa9d4d7e057ca779e69d0e5d4956206d8ea18e1a3912"
+    "bytes": 7404,
+    "sha256": "402ef6370d0e08e1322de45b87dede1ae32c2542ef59d4dad26b6706c0896118"
   },
   "Start-Sweety.cmd": {
     "bytes": 330,
@@ -40,8 +40,8 @@
     "sha256": "6e1f1da5b4ca020dd11db6d5962c110da22a65daf842727104c71f8e6c0296a2"
   },
   "docs/FEATURES.md": {
-    "bytes": 3180,
-    "sha256": "30b927048c89ab0ed46f373b6421bb27d7a621f419f663e416a1df536f941e5b"
+    "bytes": 3572,
+    "sha256": "42826f8b976de2ff92a6f99ad55a5135bb5873032332370a14fa4e68bbfbc3db"
   },
   "docs/GITHUB-WINDOWS.md": {
     "bytes": 16648,
@@ -56,8 +56,12 @@
     "sha256": "db1688bd51495389ba1cb69173462aefea6f839b5296073d4fae71a84167db02"
   },
   "docs/QUICKSTART.md": {
-    "bytes": 3833,
-    "sha256": "60911da41618efddbdfe458edaa5e94c6de620ea820960d0f37a3a61c1f2c500"
+    "bytes": 4742,
+    "sha256": "9958303f68a5e57e455767f96e30b4fcc19d8198d1b4a671d9191f86c56dffa6"
+  },
+  "docs/RELEASE-1.0.3.md": {
+    "bytes": 2391,
+    "sha256": "3d8cff323e49deaf80d0226c70018556030b70706a34e6d3e6354619d8199acd"
   },
   "docs/RELEASE-NOTES.md": {
     "bytes": 796,
@@ -84,16 +88,16 @@
     "sha256": "19c322e88b6cf9642415eb76fcd141f0f7a76768f817633f7e6476ab8ac08f9a"
   },
   "installer/AFTER-INSTALL.txt": {
-    "bytes": 1043,
-    "sha256": "6638778c1fe446f5ae69ef80278a78ccb4ab01aa89580f160b87633dff5acc11"
+    "bytes": 1572,
+    "sha256": "0665c00e4c83459f81d2eb3a8884ca51de912f34cd6d68fbaec095e8233b3b11"
   },
   "installer/BEFORE-INSTALL.txt": {
-    "bytes": 1233,
-    "sha256": "8b58030006baaed19b82c47f226936422378fa761265cd72c049d9b7ffb24e99"
+    "bytes": 2061,
+    "sha256": "ee985cf002b6527f2e2adb3b1b4989ef179634938c5f5333595fe18081b36fc3"
   },
   "installer/Sweety.iss": {
-    "bytes": 7084,
-    "sha256": "f02c149ce2e33462561ce03a14d9a53476fe4dec4acbfe87bc37541fa8a0d6fc"
+    "bytes": 11640,
+    "sha256": "9acc5c4cd8b6e86ef1cb3ec8ab749268fe8eda7ef8900ca1ecb05a443e83b3a3"
   },
   "installer/THIRD-PARTY-NOTICES.txt": {
     "bytes": 1344,
@@ -112,8 +116,8 @@
     "sha256": "a210fb9d6e46ebeb7e5ad5c429c36519c1c42cc307aeddab640ba954067c0160"
   },
   "tools/build_installer.py": {
-    "bytes": 9159,
-    "sha256": "c055c48b082fc55ce7f5ac224644949b4f08497833134df2e8a6212d5b5c5044"
+    "bytes": 9674,
+    "sha256": "4bd398cbd534adab238f97f42eae6d1ce47f337d13b697c52290756e4e36826b"
   },
   "tools/enable-autostart.ps1": {
     "bytes": 1165,
@@ -124,8 +128,12 @@
     "sha256": "c188844de1854f9df84821ebc88a32ace1ec664764700ece554047bffc70cd57"
   },
   "tools/package_project.py": {
-    "bytes": 8218,
-    "sha256": "8f4ddd18ab4e0812da65f57e5dc8221538eeb2e8a070a750c6882ab5b600f40d"
+    "bytes": 8448,
+    "sha256": "f0c2d5076d19b5f27785f1a445b17d5887466250b572577fed987f20abbc36ca"
+  },
+  "tools/package_windows_setup.py": {
+    "bytes": 3757,
+    "sha256": "d0ca8587dd943cbdd2a04b98669fabe6f74823da1ac394b0bebfc8f85e8fdd37"
   },
   "tools/run_unit_checks.py": {
     "bytes": 501,
@@ -244,8 +252,8 @@
     "sha256": "9ab47f0959b113ca48ad46b5a8b59913d45ee27126c3cf7865b108474581dd1a"
   },
   "windows/max_assistant/app.py": {
-    "bytes": 144209,
-    "sha256": "a6f22f2abd289b648b349c243d5e93b177d1d1e32ee9805a9b3599b6a40a956f"
+    "bytes": 149991,
+    "sha256": "fb84611e07ec28e51de3ae46178d67bb14f4d9783558418cda43f79e759b4818"
   },
   "windows/max_assistant/app_controls.py": {
     "bytes": 2238,
@@ -265,7 +273,7 @@
   },
   "windows/max_assistant/branding.py": {
     "bytes": 528,
-    "sha256": "97217c4b423cf6ab035e660561c0f6b7d13b11d29f255b7d7d81bdf91ccff360"
+    "sha256": "c7a5b2905f8f18431757e4e70e578419cdd66c667e6ef54afb2e073b63de4fbb"
   },
   "windows/max_assistant/browser_diagnostics.py": {
     "bytes": 4305,
@@ -296,8 +304,8 @@
     "sha256": "093ecbde5eb0003adca5089346695dc8fe035d07bb7b96db5a1dc709ea26d62f"
   },
   "windows/max_assistant/core.py": {
-    "bytes": 38366,
-    "sha256": "84e0890132add35dfb3b93d53e79ce68475248ecd9fda39867a936e6e6b8e2cc"
+    "bytes": 38562,
+    "sha256": "71e8e7c09f897ba2f106fc2167199dbb95240ea8e0b3896a872824d3eb0346e3"
   },
   "windows/max_assistant/credentials.py": {
     "bytes": 2993,
@@ -312,8 +320,8 @@
     "sha256": "83ad0453d39218a2fbf403cd9220f0f7431a52acc8fbb7cf03a04c295635c35f"
   },
   "windows/max_assistant/device_tools.py": {
-    "bytes": 12692,
-    "sha256": "027097b46e0111880a8eeb94b00ebcf7a2118d5c6193b179232f3a7c857182f9"
+    "bytes": 12996,
+    "sha256": "11e67495445a6f99f307829c4c00f4d50167fa271f4c747179e7be9b0a1e6ae9"
   },
   "windows/max_assistant/diagnostics.py": {
     "bytes": 2256,
@@ -335,6 +343,18 @@
     "bytes": 8099,
     "sha256": "042120e172b1e94b806d5df102b796df1acbecb1fc10e69d06e11effb21ffe51"
   },
+  "windows/max_assistant/feature_controls.py": {
+    "bytes": 5440,
+    "sha256": "2e1ccdbf500fdb4287e550991397729ce92582c9b2c40825a8b394f8c43b7168"
+  },
+  "windows/max_assistant/feature_settings.py": {
+    "bytes": 7967,
+    "sha256": "d2875bb40f3fdfba08090580e2b07e443dcbe89c71996f56c61bd2b09afd4a19"
+  },
+  "windows/max_assistant/feature_voice.py": {
+    "bytes": 7656,
+    "sha256": "e23cf530dd80400f7dd694b7bf0bbaa9fc9a7049a775e4ba6b42fce247345b73"
+  },
   "windows/max_assistant/file_preview.py": {
     "bytes": 1281,
     "sha256": "be1b34f568e4b6ea5678adc1497698db90aa06431d546e64935747ffd384f340"
@@ -348,8 +368,8 @@
     "sha256": "b8b4732ea5176a9f43b3c991e2bc0b9f711d123c281df2dd68b7d8ba2688e5d5"
   },
   "windows/max_assistant/first_run.py": {
-    "bytes": 1091,
-    "sha256": "7fa6824674f92420e57f0ff6ab35c812e0a2c4cf544f917dafee074886cfe007"
+    "bytes": 5164,
+    "sha256": "6095760d70efe3df306b096d1dc30af73f9f76a9d464594f497a1a932ad79b01"
   },
   "windows/max_assistant/folder_navigation.py": {
     "bytes": 7835,
@@ -360,8 +380,8 @@
     "sha256": "e6f19acb88fe9fcb697f93a7ea08b35432385bb9ceab80ca66881378be4934ac"
   },
   "windows/max_assistant/live_voice.py": {
-    "bytes": 50452,
-    "sha256": "8bb6e98a88657dec065408d33c209d5fdef644b260934e4ebbd14dd452247042"
+    "bytes": 53343,
+    "sha256": "89a34a5c8c9cbb3dbafe671c589d21c6016aae429aaee8bc72ebc4ddbe185d8c"
   },
   "windows/max_assistant/messaging.py": {
     "bytes": 8958,
@@ -404,8 +424,8 @@
     "sha256": "2f0b60e8066c5a9dbf57c6892ad4f470acd42a0256a7b4ee79a696e8e54d2685"
   },
   "windows/max_assistant/platform_windows.py": {
-    "bytes": 32556,
-    "sha256": "9cb74421212e428fe3ee4667a8cec68f7cde1e2d07dba351bbd542b0f37b09ed"
+    "bytes": 33175,
+    "sha256": "dcf14af91ec690cf09478e282d3cae0666c7db071879794d27afb6d1543665fa"
   },
   "windows/max_assistant/playback_echo.py": {
     "bytes": 2587,
@@ -440,16 +460,16 @@
     "sha256": "a0a5d3505b0abeb3180809a00c27fd26e0079a913a8c77099be19894a103afdd"
   },
   "windows/max_assistant/speech.py": {
-    "bytes": 8021,
-    "sha256": "b87f1caad8e87ed415bde8f9dabaf01e0c1a33a1b23f4a0b856ecdd2ab970ca9"
+    "bytes": 8186,
+    "sha256": "64d385ed248b95ed67f54b3075c398948e14d3119b9a669e9b0f129892b50117"
   },
   "windows/max_assistant/startup.py": {
     "bytes": 1213,
     "sha256": "0faa4d4139701571ab4ef3f0d3b56d124090c54afcf3a5bd40338ec9fcf49e26"
   },
   "windows/max_assistant/studio.py": {
-    "bytes": 39349,
-    "sha256": "15f266c65c51c35ab70021bf4e26049d80f6e56a5da365927b7a0fb73d4bd792"
+    "bytes": 41796,
+    "sha256": "82fcfed698f95ce197a723c6c80aa9f8957d3e63ed7699064c664dfc736df043"
   },
   "windows/max_assistant/system_tools.py": {
     "bytes": 15913,
@@ -460,8 +480,8 @@
     "sha256": "502748c03e393c0d35dcafe1c36e3b6fe09244fa696cf8c19247e28aa14982d9"
   },
   "windows/max_assistant/task_executor.py": {
-    "bytes": 30356,
-    "sha256": "fd2329153b7512f403fd849354f7401ab3bd3b21daea7f2d77d187b5d1cdc9fd"
+    "bytes": 30456,
+    "sha256": "193808946a620133967148b36157737b662d3524bb52b2b8e21a61676d1695c1"
   },
   "windows/max_assistant/updates.py": {
     "bytes": 5633,
@@ -492,8 +512,8 @@
     "sha256": "4a1b76d8e14f688fe157585ed752a294b5d9e5201e98fa671ff8dba9f4b31baf"
   },
   "windows/max_assistant/wake.py": {
-    "bytes": 2850,
-    "sha256": "9f1433d72588edc39032043c4908545cdab55e5e25c40f095cf4e75fe5d9b089"
+    "bytes": 2960,
+    "sha256": "0eb8a9c4a12fefa9c83671462019f98a4fb42c5d8148c6faef4e032ba832c594"
   },
   "windows/max_assistant/web_reader.py": {
     "bytes": 5078,
@@ -619,6 +639,14 @@
     "bytes": 5343,
     "sha256": "de98a9de0a1e07e258920ab71a7e3f0f204c4f3832ce00be0305de7da3ab58a3"
   },
+  "windows/tests/test_feature_controls.py": {
+    "bytes": 4598,
+    "sha256": "14d47d3b8d8f544fb37bf4f3001d36cee15dd90a9cbdb30c79cc05484b5bdc79"
+  },
+  "windows/tests/test_feature_voice.py": {
+    "bytes": 5770,
+    "sha256": "96ad2890ab55f1d4c2c48c1094d5eefb136519e955f8e7ec85484b08e09f3bba"
+  },
   "windows/tests/test_first_run.py": {
     "bytes": 3392,
     "sha256": "e3c6a81258848e3355736963648ee7dd207fb0a5ebe7d009ca22e91ce8c8a541"
@@ -635,9 +663,13 @@
     "bytes": 6691,
     "sha256": "ee8d7283d38b5bd7b2baa166def7c188b10f9a74ec41a1576127052c1e0dc875"
   },
+  "windows/tests/test_install_permissions.py": {
+    "bytes": 6388,
+    "sha256": "1dde11ab5d751b0e5420900025bbb136a2a13f51356a6b3af837d5731b40b162"
+  },
   "windows/tests/test_live_audio.py": {
-    "bytes": 33203,
-    "sha256": "74ad721ff2e14ee3651a11fb1f80dbac9692419f1b867331135b9e36088355e0"
+    "bytes": 35409,
+    "sha256": "d16fcc9e3c405fa75a2ab944ce409dfce2425c8b643af52d9951e3d1d6a90818"
   },
   "windows/tests/test_live_vision.py": {
     "bytes": 3734,
@@ -668,8 +700,8 @@
     "sha256": "f80193c5eced7a23e7f7b4f9b264b1f9f3d6bf276d1a0bb5eb4d9a40735b7002"
   },
   "windows/tests/test_reminders.py": {
-    "bytes": 6172,
-    "sha256": "2fd2ae5fb3ff8b4ec84dd3f92fe58a6717b1437cdda6573e2257136bcc6b4df8"
+    "bytes": 6190,
+    "sha256": "2e46ee56eed80989a734a5adc38b4aa93ae8a4578563307e7952815ee27d8f9d"
   },
   "windows/tests/test_speech.py": {
     "bytes": 4084,
@@ -700,7 +732,7 @@
     "sha256": "b15658f01e738b50afe0b3dcc8060c73267aaa21f1b34ac1875310e860bc7af8"
   },
   "windows/version_info.txt": {
-    "bytes": 638,
-    "sha256": "04e18d4e5201874c1128c20e98e871bff03345b979d79e9119627de472e11e16"
+    "bytes": 636,
+    "sha256": "b3415f76530eb2e964bcbaa56badc782ce5bf0d70da2e11e2233d68acd522c4e"
   }
 }

@@ -14,6 +14,12 @@ BG='#0d1422';FG='#e8f1ff';MUTED='#9fadc4';ACCENT='#6dd7e5'
 class ToolWindow:
     def __init__(self,studio,title,note=''):
         self.studio=studio;self.app=studio.app;self.fields={};self.buttons=[];self.last=None
+        self.feature_tool=getattr(studio,'_feature_tool','')
+        self.feature_tool={'WhatsApp contacts & calling':'whatsapp','SMTP email':'email','Stable Diffusion images':'images',
+            'Office to PDF':'office','Compare product pages':'comparison','Reminders':'reminders',
+            'Tasks & reminders':'tasks','Secure file vault':'vault','Web reader':'web',
+            'Files, PDF & Excel':'files','System control & security':'system','Research & presentation studio':'research',
+            'Code & website builder':'code','Website template editor':'website','Connected services':'services'}.get(title,self.feature_tool)
         self.window=tk.Toplevel(self.app.root);self.window.title('Sweety / '+title);self.window.geometry('960x760');self.window.configure(bg=BG)
         ttk.Label(self.window,text=title,font=('Segoe UI',20,'bold')).pack(anchor='w',padx=22,pady=(18,8))
         if note:ttk.Label(self.window,text=note,wraplength=900).pack(anchor='w',padx=22,pady=(0,12))
@@ -40,16 +46,32 @@ class ToolWindow:
     def show(self,value):
         self.last=value;self.output.delete('1.0','end');self.output.insert('1.0',json.dumps(value,ensure_ascii=False,indent=2,default=str) if isinstance(value,(dict,list)) else str(value))
     def button(self,label,callback):
-        b=ttk.Button(self.actions,text=label,command=callback);b.pack(side='left',padx=3,pady=3);return b
+        def guarded():
+            from .feature_controls import require_studio
+            try:
+                if not label.startswith('Stop'):require_studio(self.app.store.data,self.feature_tool)
+            except PermissionError as error:self.show(str(error));return
+            return callback()
+        b=ttk.Button(self.actions,text=label,command=guarded);b.pack(side='left',padx=3,pady=3);return b
     def go(self,label,fn,confirmation=None):
         def start():
+            from .feature_controls import require_studio
+            try:require_studio(self.app.store.data,self.feature_tool)
+            except PermissionError as error:self.show(str(error));return
             if self.app.actions.stop_event.is_set():self.show('Sweety paused hai. Assistant tab mein Resume dabaiye.');return
             values=self.values()
+            if label=='Send email':
+                from .feature_controls import require_action
+                from .core import Action
+                try:require_action(self.app.store.data,Action('email_send_draft'))
+                except PermissionError as error:self.show(str(error));return
             if confirmation and self.app.store.data.get('confirm_every_task', True) and not messagebox.askyesno('Sweety',confirmation(values) if callable(confirmation) else confirmation,parent=self.window):return
             generation=self.app.epoch
             self.show('Working…');button.configure(state='disabled')
             def work():
-                try:value=fn(values)
+                try:
+                    require_studio(self.app.store.data,self.feature_tool)
+                    value=fn(values)
                 except Exception as error:
                     # External SDK exceptions may contain credential URLs; only safe local errors are detailed.
                     code=getattr(error,'code',None)
@@ -98,6 +120,10 @@ class Studio:
             self.app.store.data['file_root']=folder;self.app.store.save();self.app.actions.file_root=Path(folder).resolve()
             self.app.append('Sweety','Workspace: '+folder)
     def open(self,tool,query=''):
+        from .feature_controls import require_studio
+        try:require_studio(self.app.store.data,tool)
+        except PermissionError as error:self.app.append('Sweety',str(error));return
+        self._feature_tool=tool
         self.app.root.deiconify();self.app.tabs.select(self.parent)
         return getattr(self,'open_'+tool)() if not query else getattr(self,'open_'+tool)(query)
     def open_updates(self):
@@ -164,10 +190,15 @@ class Studio:
         w.button('Encrypt copy',lambda:encrypt(False));w.button('Lock folder',lambda:encrypt(True));w.button('Unlock / restore',unlock)
         w.go('Hide source',lambda d:vault.set_hidden(d['Source folder'],True));w.go('Unhide source',lambda d:vault.set_hidden(d['Source folder'],False))
     def background(self,w,fn):
+        from .feature_controls import require_studio
+        try:require_studio(self.app.store.data,w.feature_tool)
+        except PermissionError as error:w.show(str(error));return
         if self.app.actions.stop_event.is_set():w.show('Resume Sweety first');return
         w.show('Working…')
         def work():
-            try:value=fn()
+            try:
+                require_studio(self.app.store.data,w.feature_tool)
+                value=fn()
             except Exception as e:value='Failed: '+str(e)
             self.app.ui(lambda:w.show(value) if w.window.winfo_exists() else None)
         threading.Thread(target=work,daemon=True).start()
@@ -437,9 +468,16 @@ class Studio:
             if identity:self.scheduler.remove(identity);w.show(self.scheduler.list())
         w.button('Cancel task',remove)
     def scheduled(self,kind,args,title):
+        from .feature_controls import require_action
+        from .core import Action
+        try:
+            require_action(self.app.store.data,Action('set_reminder' if kind=='reminder' else kind,args))
+        except PermissionError:return 'Skipped: feature blocked in local Features settings'
         if kind=='reminder':
             def alert():
                 if self.closed or self.app.closed:return
+                try:require_action(self.app.store.data,Action('set_reminder',args))
+                except PermissionError:return
                 from .reminder_popup import show_reminder
                 show_reminder(self.app.root,args.get('text') or title,
                     snooze=lambda:self.scheduler.add(title,'reminder',{'text':args.get('text') or title},delay_minutes=5))

@@ -2,7 +2,7 @@
 import ctypes
 import os
 
-VERSION = '1.0.2'
+VERSION = '1.0.3'
 WINDOWS_APP_ID = 'Sweety.Assistant.Desktop'
 
 

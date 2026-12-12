@@ -97,6 +97,7 @@ class Voice:
         self.wake_suspensions = 0
         self.cancel_generation = 0
         self.offline = OfflineSpeech()
+        self.capture_allowed = lambda:True
         self.backend = 'windows'
         self.speech_language = 'auto'
         self.prefer_female = True
@@ -133,6 +134,8 @@ class Voice:
             return self.mode == 'wake' and self.process is not None and self.process.poll() is None
 
     def _run(self, script, payload, timeout, *, mode='foreground', on_ready=None):
+        if script in ('listen.ps1','wake.ps1') and not payload.get('audio_file') and not self.capture_allowed():
+            raise PermissionError('Microphone permission off hai. Features tab se allow karein.')
         with self.lock:
             generation = self.cancel_generation
         scope = self.pause_wake() if mode == 'foreground' else nullcontext()
@@ -187,6 +190,7 @@ class Voice:
         return self._run('speak.ps1', {'text': text[:1500],'prefer_female':self.prefer_female}, 90)
 
     def listen_confirmation(self, language=''):
+        if not self.capture_allowed():raise PermissionError('Microphone permission off hai; approval button use karein.')
         # English-only Windows dictation often misses Hindi haan/nahi.
         # Use the installed multilingual model for this short local response.
         if self.offline.available:
@@ -194,6 +198,7 @@ class Voice:
         return self.listen(language)
 
     def listen(self, language='', *, audio_file=None, progress=None):
+        if not audio_file and not self.capture_allowed():raise PermissionError('Microphone permission off hai. Features tab se allow karein.')
         from .music_listening import quiet_playback
         with quiet_playback(enabled=self.lower_media_while_listening):
             return self._listen_command(language, audio_file=audio_file, progress=progress)
@@ -427,6 +432,8 @@ class WindowsActions:
             subprocess.run(['taskkill.exe', '/PID', str(proc.pid), '/T', '/F'], capture_output=True, creationflags=CREATE_NO_WINDOW)
 
     def execute(self, action: Action):
+        from .feature_controls import require_action
+        require_action(self.store.data,action)
         if self.stop_event.is_set() and action.kind != 'stop':
             raise RuntimeError('Assistant stopped. Resume from desktop first.')
         kind, args = action.kind, action.args

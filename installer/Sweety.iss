@@ -1,6 +1,9 @@
 #ifndef PayloadDir
   #error PayloadDir must point to the verified installer staging directory
 #endif
+#ifndef AppBuildVersion
+  #define AppBuildVersion "1.0.3"
+#endif
 #ifndef OutputDir
   #error OutputDir must be specified
 #endif
@@ -12,8 +15,8 @@
 [Setup]
 AppId={{6B50E142-301B-44EC-BC63-D504278DA21D}
 AppName=Sweety Assistant
-AppVersion=1.0.2
-AppVerName=Sweety Assistant 1.0.2
+AppVersion={#AppBuildVersion}
+AppVerName=Sweety Assistant {#AppBuildVersion}
 AppPublisher=Sweety
 DefaultDirName={localappdata}\Programs\Sweety
 DefaultGroupName=Sweety
@@ -67,8 +70,8 @@ Name: "brain"; Description: "Offline conversation model (about 2.4 GB)"; Types: 
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a Desktop shortcut"
-Name: "startup"; Description: "Start Sweety in the background after Windows sign-in"
-Name: "wakeword"; Description: "Enable local microphone listening for Hey Sweety on a fresh profile"
+Name: "startup"; Description: "Start Sweety in the background after Windows sign-in"; Flags: unchecked
+Name: "wakeword"; Description: "Enable local microphone listening for Hey Sweety on a fresh profile"; Flags: unchecked
 
 [Files]
 Source: "{#PayloadDir}\app\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: core
@@ -97,6 +100,79 @@ Filename: "{app}\Sweety-Assistant.exe"; Parameters: "--startup cleanup"; Working
 [Code]
 var
   RuntimeRestart: Boolean;
+  PermissionPage: TInputOptionWizardPage;
+  ReviewPermissions: TNewCheckBox;
+  HasSavedProfile: Boolean;
+
+procedure ReviewPermissionClick(Sender: TObject);
+begin
+  PermissionPage.CheckListBox.Enabled := (not HasSavedProfile) or ReviewPermissions.Checked;
+end;
+
+procedure InitializeWizard;
+begin
+  HasSavedProfile := FileExists(AddBackslash(GetEnv('USERPROFILE')) + '.sweety\settings.json');
+  PermissionPage := CreateInputOptionPage(wpSelectTasks, 'Sweety permissions / Aapki choice',
+    'Choose what Sweety may use. Unchecked choices stay blocked.',
+    'Mic/camera Windows privacy access must be allowed by you in Windows Settings. AI cloud mode sends requested data to Google. No account passwords or API keys are requested here.', False, True);
+  PermissionPage.Add('Microphone / voice input');
+  PermissionPage.Add('App launch, keyboard and mouse automation');
+  PermissionPage.Add('File / folder tools in the chosen workspace');
+  PermissionPage.Add('Screen reading, OCR and screenshots');
+  PermissionPage.Add('Camera scene analysis (requires AI below)');
+  PermissionPage.Add('WhatsApp chats, messages and calls (requires app control)');
+  PermissionPage.Add('Email drafts / send using your configured account');
+  PermissionPage.Add('Chrome search, web pages and tab controls');
+  PermissionPage.Add('PC controls: volume, brightness, power and reminders');
+  PermissionPage.Add('Read visible Windows notification banners');
+  PermissionPage.Add('AI chat / cloud tools (Gemini needs your key and Internet)');
+  PermissionPage.Add('Save conversation memory on this laptop');
+  PermissionPage.Add('PowerShell command execution (advanced)');
+  ReviewPermissions := TNewCheckBox.Create(WizardForm);
+  ReviewPermissions.Parent := PermissionPage.Surface;
+  ReviewPermissions.Caption := 'Review / replace saved permissions on this update';
+  ReviewPermissions.SetBounds(0, PermissionPage.SurfaceHeight - ScaleY(25), PermissionPage.SurfaceWidth, ScaleY(25));
+  ReviewPermissions.Checked := not HasSavedProfile;
+  ReviewPermissions.Enabled := HasSavedProfile;
+  ReviewPermissions.OnClick := @ReviewPermissionClick;
+  PermissionPage.CheckListBox.Enabled := not HasSavedProfile;
+  if not HasSavedProfile then ReviewPermissions.Caption := 'Save the permission choices selected above';
+  PermissionPage.CheckListBox.Height := PermissionPage.CheckListBox.Height - ScaleY(30);
+  if HasSavedProfile then
+    PermissionPage.SubCaptionLabel.Caption := 'Saved choices are preserved unless you select Review / replace below.';
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if (CurPageID <> PermissionPage.ID) or (HasSavedProfile and not ReviewPermissions.Checked) then exit;
+  if WizardIsTaskSelected('wakeword') and not PermissionPage.Values[0] then begin
+    MsgBox('Hey Sweety ke liye Microphone allow karein, ya previous page par wake listening uncheck karein.', mbInformation, MB_OK);
+    Result := False;
+  end;
+  if PermissionPage.Values[4] and not PermissionPage.Values[10] then begin
+    MsgBox('Camera scene analysis needs AI permission. Select AI, or uncheck camera.', mbInformation, MB_OK);
+    Result := False;
+  end;
+  if PermissionPage.Values[5] and not PermissionPage.Values[1] then begin
+    MsgBox('WhatsApp automation needs app / keyboard control. Select app control, or uncheck WhatsApp.', mbInformation, MB_OK);
+    Result := False;
+  end;
+end;
+
+function PermissionChoices: String;
+var
+  I: Integer;
+  Names: array of String;
+begin
+  Names := ['microphone','apps','files','screen','camera','whatsapp','email','browser','system','notifications','ai','memory','shell'];
+  Result := '';
+  for I := 0 to GetArrayLength(Names)-1 do
+    if PermissionPage.Values[I] then begin
+      if Result <> '' then Result := Result + ',';
+      Result := Result + '"' + Names[I] + '"';
+    end;
+end;
 
 function RuntimeNeeded: Boolean;
 var
@@ -139,9 +215,19 @@ begin
 end;
 
 function InitializeParameters(Param: String): String;
+var
+  ConsentFile, ConsentJSON, ReplaceChoice: String;
 begin
   Result := '--initialize-profile';
   if WizardIsTaskSelected('wakeword') then Result := Result + ' --enable-wake';
+  if not HasSavedProfile or ReviewPermissions.Checked then begin
+    ReplaceChoice := 'false';
+    if HasSavedProfile then ReplaceChoice := 'true';
+    ConsentJSON := '{"version":1,"choices":[' + PermissionChoices + '],"replace_existing":' + ReplaceChoice + '}';
+    ConsentFile := ExpandConstant('{tmp}\sweety-install-permissions.json');
+    if not SaveStringToFile(ConsentFile, ConsentJSON, False) then RaiseException('Permission choices could not be saved.');
+    Result := Result + ' --install-permissions "' + ConsentFile + '"';
+  end;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);

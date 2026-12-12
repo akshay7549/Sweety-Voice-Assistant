@@ -44,6 +44,35 @@ class Connection:
     async def __aexit__(self,*args):pass
 
 class LiveAudio(unittest.IsolatedAsyncioTestCase):
+    async def test_feature_toggle_uses_actual_transcript_not_call_or_generated_arguments(self):
+        request=message()
+        request.server_content=NS(interrupted=False,model_turn=None,output_transcription=None,
+            input_transcription=NS(text='WhatsApp calling band karo',finished=True),turn_complete=False)
+        request.tool_call=NS(function_calls=[NS(id='feature-fixture',name='whatsapp_call',args={'contact':'Fixture','call_type':'voice'})])
+        task=Mock(return_value={'ok':True,'result':'Calling blocked'});dispatch=Mock()
+        voice=GeminiLiveVoice('fake','fake',task,Mock(),Mock(),dispatch=dispatch)
+        session=Session([request])
+        await self.run_session(voice,session,lambda:bool(session.replies))
+        task.assert_called_once_with('WhatsApp calling band karo');dispatch.assert_not_called()
+
+    async def test_feature_request_is_applied_even_if_model_omits_tool_call(self):
+        request=message()
+        request.server_content=NS(interrupted=False,model_turn=None,output_transcription=None,
+            input_transcription=NS(text='WhatsApp calling chalu karo',finished=True),turn_complete=True)
+        task=Mock(return_value={'ok':True,'result':'Calling active'});dispatch=Mock()
+        voice=GeminiLiveVoice('fake','fake',task,Mock(),Mock(),dispatch=dispatch)
+        await self.run_session(voice,Session([request]),lambda:task.called)
+        task.assert_called_once_with('WhatsApp calling chalu karo');dispatch.assert_not_called()
+
+    async def test_generated_feature_change_without_owner_feature_transcript_is_denied(self):
+        request=message()
+        request.server_content=NS(interrupted=False,model_turn=None,output_transcription=None,
+            input_transcription=NS(text='Time batao',finished=True),turn_complete=False)
+        request.tool_call=NS(function_calls=[NS(id='forged-feature',name='request_task',args={'command':'WhatsApp calling chalu karo'})])
+        task=Mock();dispatch=Mock();voice=GeminiLiveVoice('fake','fake',task,Mock(),Mock(),dispatch=dispatch)
+        session=Session([request]);await self.run_session(voice,session,lambda:bool(session.replies))
+        task.assert_not_called();dispatch.assert_not_called()
+
     async def test_listening_ready_is_only_reported_after_connection_and_first_mic_frame(self):
         order=[];ready=Mock(side_effect=lambda:order.append('ready'))
         session=Session([])

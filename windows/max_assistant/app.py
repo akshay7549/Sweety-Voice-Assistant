@@ -119,9 +119,14 @@ class App:
             self.tray = NativeTray(lambda event: self.ui(lambda: self.tray_event(event)), self.assets / 'sweety.ico')
             if self.tray.error:
                 self.append('Background mode', 'Tray unavailable: ' + self.tray.error)
-        self.wake = WakeListener(self.voice, lambda event, ticket, data: self.ui(lambda: self.wake_event(event, ticket, data)))
+        from .feature_controls import enabled as feature_enabled
+        mic_allowed=lambda:feature_enabled(self.store.data,'group:microphone')
+        self.voice.capture_allowed=mic_allowed
+        self.voice.offline.capture_allowed=mic_allowed
+        self.wake = WakeListener(self.voice, lambda event, ticket, data: self.ui(lambda: self.wake_event(event, ticket, data)),allowed=mic_allowed)
         from .voice_stop import StopVoice
-        self.voice_stop = WakeListener(StopVoice(scripts), lambda event, ticket, data: self.ui(lambda:self.voice_stop_event(event, ticket, data)))
+        stop_voice=StopVoice(scripts);stop_voice.capture_allowed=mic_allowed
+        self.voice_stop = WakeListener(stop_voice, lambda event, ticket, data: self.ui(lambda:self.voice_stop_event(event, ticket, data)),allowed=mic_allowed)
         self.wake.configure(self.store.data['wake_word'], self.store.data['recognition_language'])
         root.after(80, self.pump)
         root.protocol('WM_DELETE_WINDOW', self.request_close)
@@ -163,6 +168,8 @@ class App:
         self.control_tab = control
         for name, frame in zip(('Assistant', 'Assistant mode', 'Permissions', 'Connect phone', 'Contacts', 'Settings'), (control, mode, permissions, connect, contacts, settings)):
             tabs.add(frame, text=name)
+        from .feature_settings import FeatureSettings
+        self.feature_settings=FeatureSettings(self,tabs)
         settings_canvas = tk.Canvas(settings, bg='#111827', highlightthickness=0)
         settings_scroll = ttk.Scrollbar(settings, orient='vertical', command=settings_canvas.yview)
         settings_scroll.pack(side='right', fill='y')
@@ -943,6 +950,9 @@ class App:
         self.status.set('Settings saved')
 
     def start_live(self, *, wake=False):
+        from .feature_controls import enabled
+        if not enabled(self.store.data,'group:live') or not enabled(self.store.data,'group:ai') or not enabled(self.store.data,'group:microphone'):
+            self.append('Sweety','Gemini Live blocked hai. Features tab se active karein.');return
         if self.live and self.live.running: return
         self.refresh_credential()
         if self.actions.stop_event.is_set() or self.listening or self.agent.lock.locked():
@@ -1031,9 +1041,12 @@ class App:
 
     def toggle_wake(self):
         enabled = self.wake_var.get()
+        from .feature_controls import enabled as feature_enabled
         self.store.data['wake_word'] = enabled
         self.store.save()
         self.wake.configure(enabled and not (self.live and self.live.running), self.store.data['recognition_language'])
+        if enabled and not feature_enabled(self.store.data,'group:microphone'):
+            self.wake_status.set('Microphone blocked — Features tab se allow karein');return
         self.wake_status.set('Starting microphone…' if enabled else 'Wake word off')
 
     def wake_event(self, event, ticket, data):
@@ -1063,7 +1076,8 @@ class App:
         elif event == 'wake':
             if self.actions.stop_event.is_set():
                 self.resume(rearm=False)
-            if self.store.data.get('live_on_wake'):
+            from .feature_controls import enabled
+            if self.store.data.get('live_on_wake') and enabled(self.store.data,'group:live') and enabled(self.store.data,'group:ai'):
                 self.start_live(wake=True)
                 data.set()
                 return
@@ -1179,13 +1193,17 @@ class App:
 
     @recorded_request
     def run_request(self, text, source, *, owner_verified=None):
+        from .feature_voice import parse_feature_command
+        if parse_feature_command(text) is not None:
+            return self.set_feature_from_text(text,source,owner_verified=owner_verified)
         if is_stop_phrase(text):
             self.ui(self.stop)
             return {'ok': True, 'result': 'Paused. Hey Sweety se resume.'}
         if getattr(self, 'voice_stop', None):
             self.ui(lambda:self.voice_stop.configure(True, self.store.data['recognition_language']) if not self.closed and not self.actions.stop_event.is_set() else None)
         with self.voice.pause_wake():
-            if getattr(self, 'agent', None) and (self.store.data.get('conversation_enabled', True) or source == 'gemini-live'):
+            from .feature_controls import enabled
+            if enabled(self.store.data,'group:ai') and getattr(self, 'agent', None) and (self.store.data.get('conversation_enabled', True) or source == 'gemini-live'):
                 generation = self.epoch
                 self.actions.input_target = None
                 try:self.request_screen_target=self.foreground.snapshot()
@@ -1212,7 +1230,42 @@ class App:
                 return outcome
             return self._execute_request(text, source, owner_verified=owner_verified)
 
+    def set_feature_from_text(self,text,source,*,owner_verified=None,expected=None):
+        from .feature_voice import parse_feature_command,apply_feature_command
+        action=parse_feature_command(text)
+        if getattr(self,'closed',False) or source not in ('desktop','gemini-live') or owner_verified is False or action is None or expected is not None and action!=expected:
+            return {'ok':False,'error':'Feature change ke liye aapki exact local command chahiye.'}
+        try:
+            result=apply_feature_command(self.store,action)
+        except Exception as error:return {'ok':False,'error':str(error)}
+        def sync():
+            if getattr(self,'closed',False):return
+            panel=getattr(self,'feature_settings',None)
+            if panel:
+                if action.args['target']=='native:alarm':panel.alarm_saved=action.args['state']=='on'
+                panel.reload();panel.status.set('Voice command se choice locally saved.')
+            target=action.args['target']
+            for attribute,key in (('wake_var','wake_word'),('voice_var','voice'),('memory_var','memory_enabled')):
+                if target=='runtime:'+key and hasattr(self,attribute):getattr(self,attribute).set(self.store.data[key])
+            if target=='runtime:wake_word':self.toggle_wake()
+            if target=='group:microphone':
+                if action.args['state']=='off':
+                    self.stop_live();self.voice.cancel();self.voice_stop.configure(False,self.store.data['recognition_language'])
+                self.wake.configure(self.store.data['wake_word'],self.store.data['recognition_language'])
+            if target=='group:notifications':self.update_alert_listener()
+            if target in ('group:live','group:ai') and action.args['state']=='off':self.root.after(1000,self.stop_live)
+            self.append('Sweety',result)
+        self.ui(sync)
+        self.store.log(source,action.kind,'completed')
+        if source=='desktop' and self.store.data.get('voice',True):
+            threading.Thread(target=lambda:self.voice.speak(result),daemon=True).start()
+        return {'ok':True,'result':result}
+
     def run_live_action(self,action):
+        if action.kind=='set_feature':return {'ok':False,'error':'Feature change sirf exact spoken/typed command se hogi, generated tool arguments se nahi.'}
+        from .feature_controls import require_action
+        try:require_action(self.store.data,action)
+        except PermissionError as error:return {'ok':False,'error':str(error)}
         if not self.agent.lock.acquire(blocking=False):return {'ok':False,'error':'Pehla task finish hone do.'}
         try:
             generation=self.epoch
@@ -1348,6 +1401,10 @@ class App:
                 threading.Thread(target=self.voice.speak, args=('Download complete ho gaya.',), daemon=True).start()
 
     def update_alert_listener(self):
+        from .feature_controls import enabled
+        if not enabled(self.store.data,'group:notifications'):
+            if self.desktop_listener:self.desktop_listener.stop();self.desktop_listener=None
+            return
         if self.closed:return
         enabled=self.store.data.get('desktop_notifications') and self.store.data.get('device_access',{}).get('read',True) and not self.actions.stop_event.is_set()
         if enabled and not self.desktop_listener:
@@ -1357,10 +1414,14 @@ class App:
             self.desktop_listener.stop();self.desktop_listener=None
 
     def receive_phone_notification(self,device,event):
+        from .feature_controls import enabled
+        if not enabled(self.store.data,'group:notifications'):return False
         if self.closed or self.actions.stop_event.is_set() or not self.store.data.get('phone_notifications') or not self.store.data.get('device_access',{}).get('read',True):return False
         return self.inbox.add('phone:'+device,event)
 
     def new_notification(self,record):
+        from .feature_controls import enabled
+        if not enabled(self.store.data,'group:notifications'):return
         if self.closed:return
         label=('Call notification' if record['kind']=='call' else 'Naya notification')+' / '+record['app']
         self.append('Alerts',label+' — padhne ke liye notifications padho bolo.')
@@ -1397,7 +1458,16 @@ class App:
             if source != 'desktop':
                 self.ui(lambda: self.append(source, text))
             self.ui(lambda: self.status.set('Understanding command…'))
-            action = planned_action or self.planner.plan(text)
+            from .feature_controls import enabled
+            if planned_action is None and not enabled(self.store.data,'group:ai'):
+                from .core import parse_command
+                action=parse_command(text)
+                if action is None:raise PermissionError('AI planning blocked hai. Supported local command bolein ya Features tab se AI active karein.')
+            else:action = planned_action or self.planner.plan(text)
+            from .feature_controls import require_action
+            require_action(self.store.data,action)
+            if action.kind=='set_feature':
+                return self.set_feature_from_text(text,source,owner_verified=owner_verified,expected=action)
             if owner_verified is False and KINDS[action.kind] != 'info':
                 from .voice_profile import OWNER_VOICE_DENIED
                 raise PermissionError(OWNER_VOICE_DENIED)
@@ -1833,6 +1903,8 @@ class App:
         return 'Email draft taiyar hai. Details check karo. Bhejna ho to “email bhej do” bolo.\n\n' + draft.preview()
 
     def run_app_control(self, action, generation, *, target=None, task_approved=False):
+        from .feature_controls import require_action
+        require_action(self.store.data,action)
         from .app_controls import request_controls
         import psutil
 
@@ -2086,6 +2158,11 @@ class App:
         self.listen(session_followup=True)
 
     def listen(self, on_done=None, prompt=None, session_followup=False):
+        from .feature_controls import enabled
+        if not enabled(self.store.data,'group:microphone'):
+            self.append('Sweety','Microphone permission off hai. Features tab mein Microphone allow karein.')
+            if on_done:on_done()
+            return
         if self.live and self.live.running:
             self.append('Gemini Live', 'Live session active hai. Live mein bolo, ya Stop Gemini Live dabao.')
             if on_done: on_done()
@@ -2303,10 +2380,13 @@ def main():
     parser.add_argument('--app-controls-worker',action='store_true',help=argparse.SUPPRESS)
     parser.add_argument('--initialize-profile',action='store_true',help='Create fresh install settings only; preserve an existing profile')
     parser.add_argument('--enable-wake',action='store_true',help='Enable local wake listening when creating a new install profile')
+    parser.add_argument('--install-permissions',type=Path,help='Apply the permission choices reviewed in the local installer')
     parser.add_argument('--profile-dir',type=Path,help='Use a separate local profile, including isolated deployment checks')
     parser.add_argument('--browser-self-check',action='store_true',help='Test the packaged browser on a generated localhost form using a temporary profile')
     parser.add_argument('--diagnostics-file',default='max-el-diagnostics.json')
     args = parser.parse_args()
+    if args.install_permissions and not args.initialize_profile:
+        parser.error('--install-permissions requires --initialize-profile')
     if args.app_controls_worker:
         from .native_controls import main as control_worker
         control_worker();return
@@ -2317,9 +2397,10 @@ def main():
             Path(args.diagnostics_file).write_text(json.dumps(result),encoding='utf-8')
         return
     if args.initialize_profile:
-        from .first_run import initialize
+        from .first_run import initialize,read_install_permissions
         initialize(args.profile_dir or profile_directory(),enable_wake=args.enable_wake,
-                   workspace=args.profile_dir/'Workspace' if args.profile_dir else None)
+                   workspace=args.profile_dir/'Workspace' if args.profile_dir else None,
+                   consent=read_install_permissions(args.install_permissions) if args.install_permissions else None)
         return
     if args.browser_self_check:
         from .browser_diagnostics import check

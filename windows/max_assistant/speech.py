@@ -82,6 +82,7 @@ class Utterance:
 
 class OfflineSpeech:
     def __init__(self, directory=None):
+        self.capture_allowed=lambda:True
         self.directory = Path(directory or runtime_path())
         self.model = self.directory / 'ggml-base.bin'
         self.executable = self.directory / 'Release/whisper-cli.exe'
@@ -93,6 +94,7 @@ class OfflineSpeech:
         return self.executable.is_file() and self.model.is_file()
 
     def record(self, output, cancelled, progress):
+        if not self.capture_allowed():raise PermissionError('Microphone permission off hai. Features tab se allow karein.')
         import sounddevice as sd
         import winsound
         gate = Utterance()

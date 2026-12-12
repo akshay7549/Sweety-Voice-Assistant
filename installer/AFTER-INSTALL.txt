@@ -5,7 +5,15 @@ Start Sweety from the Desktop or Start menu.
 3. Say Hey Sweety, wait for the response, then try Downloads kholo.
 4. For Gemini Live, save your own API key in Sweety Settings, enable Use Gemini Live after Hey Sweety, and Save. Provider usage/quotas apply.
 5. Configure apps and the Work routine in Settings on this computer. No other user's personal routine/contacts are preloaded.
-6. Choose the screen/input and device permissions you want in Sweety Settings. Fresh profiles use default checks.
+6. Your installer permission choices were saved locally. Features and Permissions
+   in Sweety let you review/change them. Unselected optional choices stay blocked.
+7. Voice feature controls: WhatsApp calling band karo / WhatsApp calling chalu karo.
+   These change the calling feature; they do not place a call.
+
+Windows microphone/camera privacy access is separate: grant it yourself in Windows
+Settings > Privacy & security > Microphone / Camera when you want those features.
+Microsoft runtime setup may ask for Windows administrator approval only if needed.
+Installer approval does not log into Chrome, WhatsApp, email or Google accounts.
 
 Pause stops tasks and conversation while the enabled local wake listener remains on. Hey Sweety resumes. Disable wake listening or Quit to stop the wake microphone.
 

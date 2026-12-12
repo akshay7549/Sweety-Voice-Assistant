@@ -11,7 +11,7 @@ import sys
 import time
 import pefile
 
-VERSION='1.0.2'
+VERSION='1.0.3'
 
 ROOT=Path(__file__).resolve().parents[1]
 STAGE=ROOT/'build/installer-payload'
@@ -98,7 +98,7 @@ def prepare(package,runtimes,redist,*,lite=False):
 
 
 def main():
-    global STAGE
+    global STAGE,VERSION
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--compiler',type=Path,default=Path(os.environ.get('LOCALAPPDATA',''))/'Programs/Inno Setup 7/ISCC.exe')
     parser.add_argument('--package',type=Path,default=ROOT/'build/packaged-windows/Sweety-Assistant')
@@ -108,7 +108,11 @@ def main():
     parser.add_argument('--stage-only',action='store_true')
     parser.add_argument('--lite',action='store_true',help='Separate smaller installer without the 2.4 GB offline conversation model')
     parser.add_argument('--github-release',action='store_true',help='Build EXE plus data slices for GitHub Releases')
+    parser.add_argument('--version',default=VERSION)
+    parser.add_argument('--output-dir',type=Path,help='Write a local installer to a separate project output folder')
     args=parser.parse_args()
+    if not re.fullmatch(r'\d+\.\d+\.\d+(?:\.\d+)?',args.version):raise ValueError('Invalid installer version')
+    VERSION=args.version
     if args.lite:STAGE=ROOT/'build/installer-payload-lite'
     if not args.compiler.is_file():raise RuntimeError('Install official Inno Setup 7 first or pass --compiler')
     signature(args.redist,'Microsoft Corporation')
@@ -123,9 +127,10 @@ def main():
                 if not original.is_file() or digest(original)!=meta['sha256']:raise RuntimeError('App build changed. Re-stage the installer payload.')
     else:report=prepare(args.package,args.runtimes,args.redist,lite=args.lite)
     if args.stage_only:return
-    output=ROOT/'dist/github-release' if args.github_release else ROOT/'dist'
+    output=args.output_dir.resolve() if args.output_dir else ROOT/'dist/github-release' if args.github_release else ROOT/'dist'
+    if not output.resolve().is_relative_to(ROOT.resolve()):raise ValueError('Choose an output folder inside the project')
     output.mkdir(parents=True,exist_ok=True)
-    command=[str(args.compiler),'/DPayloadDir='+str(STAGE),'/DOutputDir='+str(output),
+    command=[str(args.compiler),'/DPayloadDir='+str(STAGE),'/DOutputDir='+str(output),'/DAppBuildVersion='+VERSION,
              '/DMinRuntimeMS='+str(report['minimum_msvc_version_ms']),'/DMinRuntimeLS='+str(report['minimum_msvc_version_ls']),
              str(ROOT/'installer/Sweety.iss')]
     if args.github_release:command.insert(1,'/DGitHubRelease')

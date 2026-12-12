@@ -2,6 +2,8 @@
 
 | Feature | Behavior | Requirements and limits |
 | --- | --- | --- |
+| Feature controls | Individual/master feature switches in Features and voice commands such as WhatsApp calling band/chalu karo | Persisted locally; microphone blocked means voice input cannot enable itself |
+| Installer permissions | Fresh optional access unchecked; upgrade keeps choices unless explicitly reviewed | Windows mic/camera privacy and account sign-in are separate user steps |
 | Wake and pause | Local Hey Sweety wake listener, compact toolbar, stop/pause and restart into a new session | Signed-in, awake Windows session; compatible microphone/recognizer; noise can affect recognition |
 | Speech | Local multilingual Whisper command capture | Download runtime/model for source builds; included in release |
 | Conversation | Local conversation model or configured Gemini Live, Hindi/Hinglish default guidance | Local model consumes memory/storage; cloud mode requires key/network/provider quota |

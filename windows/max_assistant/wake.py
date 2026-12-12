@@ -6,8 +6,9 @@ from .platform_windows import WakePaused
 
 
 class WakeListener:
-    def __init__(self, voice, callback, *, retry_delay=2):
+    def __init__(self, voice, callback, *, retry_delay=2, allowed=lambda:True):
         self.voice, self.callback = voice, callback
+        self.allowed=allowed
         self.lock = threading.RLock()
         self.changed = threading.Event()
         self.closed = threading.Event()
@@ -20,7 +21,7 @@ class WakeListener:
 
     def configure(self, enabled, language=''):
         with self.lock:
-            self.enabled = bool(enabled)
+            self.enabled = bool(enabled and self.allowed())
             self.language = language
             self.generation += 1
             # Cancel an old-language process as well as disabling on Stop.
@@ -30,7 +31,7 @@ class WakeListener:
 
     def is_current(self, ticket):
         with self.lock:
-            return self.enabled and not self.closed.is_set() and ticket == self.generation
+            return self.enabled and self.allowed() and not self.closed.is_set() and ticket == self.generation
 
     def _loop(self):
         failures=0;last_ticket=None
@@ -38,7 +39,7 @@ class WakeListener:
             with self.lock:
                 enabled, language, ticket = self.enabled, self.language, self.generation
             if ticket!=last_ticket:failures=0;last_ticket=ticket
-            if not enabled:
+            if not enabled or not self.allowed():
                 self.changed.wait(0.2)
                 self.changed.clear()
                 continue

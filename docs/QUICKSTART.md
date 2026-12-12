@@ -2,15 +2,19 @@
 
 ## 1. Windows application download karein
 
-[Latest Release](https://github.com/akshay7549/Sweety-Voice-Assistant/releases/latest) kholein. Chhote standalone setup ke liye **`Sweety-Setup-Lite.exe`** download karein (lagbhag 299 MB). Ismein offline speech hai; AI conversation ke liye apni Gemini key/Internet chahiye. Bade offline AI model ko Lite mein include nahi kiya gaya hai.
+[Latest Release](https://github.com/akshay7549/Sweety-Voice-Assistant/releases/latest) se **Sweety-Windows-Setup.zip** download karein. ZIP par right-click → **Extract All** karein. Extracted folder mein **Sweety-Setup-Lite.exe** double-click karein. ZIP mein setup, guide aur checksum ek saath hain; alag BIN file nahi chahiye.
 
-Full offline edition ke liye `Sweety-Setup.exe`, `Sweety-Setup-1.bin` aur `Sweety-Setup-2.bin` teenon ko ek hi folder mein download karein. Naam na badlein. Total download lagbhag 2.81 GB hai. Full edition ki sirf chhoti launcher EXE se installation complete nahi hogi. Lite EXE alag standalone installer hai.
+Is version mein Python aur offline Hindi/English speech included hain; AI conversation ke liye apni Gemini key/Internet chahiye. Large offline conversation model is ZIP mein included nahi hai. Pehle se installed offline model update mein preserve hota hai.
 
-Apni edition ki Setup EXE double-click karein. Full installation mein offline conversation model bhi select kar sakte hain. Installer Python aur required runtime files bundle karta hai; Microsoft runtime ki zaroorat hone par Windows administrator approval maang sakta hai. Installer unsigned hai. Published SHA-256 hashes se files verify kar sakte hain.
+Installer mein **Permissions / Aapki choice** page par required features select karein. Fresh install par optional access unchecked hai. Hey Sweety ke liye Microphone aur wake listening select karein; Windows sign-in ke baad automatic start ke liye background startup select karein. Apps/keyboard, files, screen, camera, WhatsApp, email, Chrome, system, notifications, AI, memory aur shell permissions ko apni zaroorat ke hisaab se allow karein. Camera AI analysis ko AI permission aur WhatsApp ko app-control permission bhi chahiye.
+
+Upgrade par existing choices preserve hongi. Unhe badalne ke liye **Review / replace** select karke apni nayi complete permission list choose karein. API key, password aur account login installer mein nahi maanga jata. Windows mic/camera privacy alag se user allow karta hai. Missing Microsoft runtime ke liye Windows administrator approval aa sakta hai. Installer unsigned hai; `SHA256SUMS.txt` se hash verify kar sakte hain.
+
+Purana Full offline 1.0.2 package usi older release ki matching teen files se install hota hai. Use naye Lite installer ke saath mix na karein.
 
 ## 2. Microphone aur output select karein
 
-Windows Settings → System → Sound mein sahi **Input** microphone aur **Output** speaker choose karein. Privacy & security → Microphone mein desktop apps ke liye microphone access allow karein. Sweety Settings mein wake listening enable karein; installed Windows speech-recognition language bhi required ho sakti hai.
+Windows Settings â†’ System â†’ Sound mein sahi **Input** microphone aur **Output** speaker choose karein. Privacy & security â†’ Microphone mein desktop apps ke liye microphone access allow karein. Sweety Settings mein wake listening enable karein; installed Windows speech-recognition language bhi required ho sakti hai.
 
 ## 3. Pehli voice command
 
@@ -24,7 +28,7 @@ Apni Gemini API key Settings mein save karein, available model select karein aur
 
 ## 5. Apne apps configure karein
 
-Chrome, WhatsApp Desktop, Notepad++ aur VLC jaisi third-party apps separately installed honi chahiye. App mappings, permissions aur account login target laptop par configure karein. Communication actions ke liye recipient/content ko pehle verify karein. Fresh profiles use default permission checks.
+Chrome, WhatsApp Desktop, Notepad++ aur VLC jaisi third-party apps separately installed honi chahiye. App mappings, permissions aur account login target laptop par configure karein. Communication actions ke liye recipient/content ko pehle verify karein. Features tab mein individual features on/off kar sakte hain. “WhatsApp calling band karo” aur “WhatsApp calling chalu karo” se calling switch bhi voice se badalta hai. Blocked feature automatic task approval se enable nahi hota.
 
 ## Common problems
 
@@ -40,4 +44,4 @@ Chrome, WhatsApp Desktop, Notepad++ aur VLC jaisi third-party apps separately in
 
 ## Update ya uninstall
 
-Sweety ko completely Quit karke update installer run karein. Windows Settings → Apps → Installed apps se uninstall karein. Personal profile aur documents alag store hote hain aur uninstall par preserve kiye jaate hain. Separately installed native alarm task ko uske helper se disable karein; in-app reminder cancellation us task ko manage nahi karti.
+Sweety ko completely Quit karke update installer run karein. Windows Settings â†’ Apps â†’ Installed apps se uninstall karein. Personal profile aur documents alag store hote hain aur uninstall par preserve kiye jaate hain. Separately installed native alarm task ko uske helper se disable karein; in-app reminder cancellation us task ko manage nahi karti.

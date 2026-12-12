@@ -63,6 +63,8 @@ class TaskExecutor:
         if self.browser:self.browser.close()
         self.vlc.close()
     def execute(self,action,*,cancelled=lambda:False,window_target=None):
+        from .feature_controls import require_action
+        require_action(self.store.data,action)
         if action.kind not in ACTIONS:raise ValueError('Unsupported task')
         fields=ACTIONS[action.kind][1]
         if not isinstance(action.args,dict) or set(action.args)!=set(fields) or any(not isinstance(v,str) or len(v)>10000 for v in action.args.values()):raise ValueError('Invalid task fields')

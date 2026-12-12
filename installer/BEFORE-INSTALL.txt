@@ -11,3 +11,17 @@ Microphone access and a Windows speech recognizer are needed for Hey Sweety. You
 Close any running Sweety instance before installing/updating. Existing personal settings are preserved. Microsoft Visual C++ Runtime may request Windows administrator approval if missing/outdated.
 
 This package does not contain its creator's API key, chats, contacts, voice enrollment or browser sessions.
+
+PERMISSION CHOICES
+Setup asks you to choose microphone, app/keyboard/mouse control, files, screen/OCR,
+camera, WhatsApp, email, Chrome, PC controls, notifications, AI, local memory and
+advanced PowerShell access. New installations start with no optional choices
+selected. You can install in typed/basic mode without granting these choices.
+
+Microphone/camera permission in Windows Settings is separate and must be allowed
+by you. Setup does not change Windows privacy controls. Hey Sweety and Windows
+sign-in startup are opt-in. On updates, existing choices remain unchanged unless
+you explicitly select Review / replace saved permissions. Features and Permissions
+inside the app let you change your choices later, including supported voice commands.
+
+Lite includes offline speech but not the large offline conversation model.

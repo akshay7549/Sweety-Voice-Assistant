@@ -204,6 +204,7 @@ class GeminiLiveVoice:
                 'Use browser_open and browser_search for website opening and searches so follow-up actions stay in Sweety’s Chrome workspace. For a search in a new tab use browser_search_new_tab. Use browser_list_tabs and browser_select_tab for tab switching; never guess the tab number. Use browser_read_tab to read an explicitly named or selected tab. If the current tab is ambiguous, ask which tab to read. Use open_url or search_web if the owner explicitly requests their regular Chrome window. '
                 'The owner requires Google Chrome for all browser actions. “Browser” always means Chrome. Do not open or operate Edge, Firefox or any other browser, including as a fallback. '
                 'For a combined request to open Chrome, search, read a result, and explain it in Hindi, call browser_search_summary once with only the topic. Speak the returned Hindi summary. If page reading fails, report the error; never answer from prior knowledge as if you read the page. '
+                'For explicit feature on/off requests such as WhatsApp calling band karo or chalu karo, call set_feature. This changes local preferences only; never place a call or close WhatsApp for a calling-feature request. Report only the controller result. '
                 'Use request_task only when no specific tool matches. '
                 'Pass the exact owner intent, saved contact name and message text without paraphrasing. Send a hello message means text hello. '
                 'The local controller applies the owner’s task approval setting. For messages and calls, invoke the tool only for an explicit request with an unambiguous recipient. '
@@ -234,6 +235,7 @@ class GeminiLiveVoice:
             self.paused.clear(); self.audio_idle.clear(); self.speaker_idle.clear()
             while not self.audio.empty(): self.audio.get_nowait()
             task_lock = asyncio.Lock()
+            feature_results = {}
             pending = set()
             speaker_writing = False
             echo = PlaybackEcho() if self.barge_in else None
@@ -256,7 +258,13 @@ class GeminiLiveVoice:
                         else:
                             request = None
                             try:
-                                if close_request is not None or call.name in ('close_app', 'browser_close_tab'):
+                                from .feature_voice import parse_feature_command
+                                feature_request=parse_feature_command(transcript)
+                                if feature_request is not None:
+                                    request=transcript
+                                elif call.name=='set_feature':
+                                    raise PermissionError('No exact feature-setting transcript')
+                                elif close_request is not None or call.name in ('close_app', 'browser_close_tab'):
                                     request = close_request
                                 else:
                                     request=decode(call.name,call.args or {})
@@ -279,7 +287,14 @@ class GeminiLiveVoice:
                                 elif isinstance(request,str):
                                     if not 0<len(request)<=4000:raise ValueError('Invalid task command')
                                     parsed = parse_command(request)
-                                    if parsed and parsed.kind in ('close_app', 'browser_close_tab', 'email_send_draft'):
+                                    if parsed and parsed.kind=='set_feature' and parsed!=parse_feature_command(transcript):
+                                        result={'ok':False,'error':'Feature command actual voice transcript se match nahi hui.'}
+                                    elif parsed and parsed.kind=='set_feature':
+                                        feature_key=tuple(sorted(parsed.args.items()))
+                                        if feature_key not in feature_results:
+                                            feature_results[feature_key]=await asyncio.to_thread(self.task,transcript)
+                                        result=feature_results[feature_key]
+                                    elif parsed and parsed.kind in ('close_app', 'browser_close_tab', 'email_send_draft'):
                                         result = {'ok':False,'error':'Use the dedicated verified tool for this request.'}
                                     else:
                                         result=await asyncio.to_thread(self.task,request)
@@ -471,7 +486,8 @@ class GeminiLiveVoice:
                         if response.tool_call:
                             calls = []
                             for call in response.tool_call.function_calls:
-                                if call.name == 'personalization_profile':
+                                from .feature_voice import parse_feature_command
+                                if call.name == 'personalization_profile' and parse_feature_command(heard) is None:
                                     if self.preferences is None:
                                         result = {'ok': False, 'error': 'Personalization unavailable'}
                                     else:
@@ -515,6 +531,9 @@ class GeminiLiveVoice:
                             control_workflow = any(call.name in (*close_tools, *email_edit_tools, 'email_send_draft', 'app_controls', 'activate_app_control', 'set_app_field', 'ocr_click', 'wait_for_app_text', 'app_workflow', 'resume_app_workflow', 'whatsapp_send_draft') for call in calls)
                             send_requested = any(call.name == 'whatsapp_send_draft' for call in calls)
                             email_send = any(call.name == 'email_send_draft' for call in calls)
+                            from .feature_voice import parse_feature_command
+                            if parse_feature_command(heard) is not None:
+                                control_workflow=False;send_requested=False;email_send=False
                             if email_send and (email_edited or not is_email_send_phrase(heard)):
                                 await session.send_tool_response(function_responses=[
                                     types.FunctionResponse(id=call.id, name=call.name, response={
@@ -589,6 +608,20 @@ class GeminiLiveVoice:
                                         while self.audio.full(): await asyncio.sleep(.01)
                                         self.audio.put_nowait(data[offset:offset+3840])
                         if content.turn_complete:
+                            from .feature_voice import parse_feature_command
+                            feature=parse_feature_command(heard)
+                            if feature is not None:
+                                if pending:await asyncio.gather(*list(pending))
+                                feature_key=tuple(sorted(feature.args.items()))
+                                if feature_key not in feature_results:
+                                    async with task_lock:
+                                        sample=b''.join(voice_frames)
+                                        if self.owner_voice and not await asyncio.to_thread(matches_owner,sample):
+                                            result={'ok':False,'error':OWNER_VOICE_DENIED}
+                                        else:result=await asyncio.to_thread(self.task,heard)
+                                        feature_results[feature_key]=result
+                                        await asyncio.to_thread(self.on_activity,heard,'set_feature',result)
+                            feature_results.clear()
                             last_activity = time.monotonic()
                             if heard or said: self.remember(heard, said)
                             heard, said = '', ''

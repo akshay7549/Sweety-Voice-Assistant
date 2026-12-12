@@ -19,6 +19,7 @@ class Action:
 
 
 KINDS = {
+    'set_feature':'info',
     'help': 'info', 'time': 'info', 'battery': 'info', 'status': 'info',
     'open_app': 'apps', 'open_url': 'browser', 'search_web': 'browser',
     'list_files': 'files', 'read_file': 'files', 'write_file': 'files',
@@ -100,6 +101,9 @@ def parse_command(text: str) -> Action | None:
     raw = re.sub(r'^(?:(?:(?:hey|bolo)\s+)?(?:sweety|max)\b|(?:(?:हे|बोलो)\s+)?(?:स्वीटी|स्वीटी|मैक्स)(?=[\s,:]))[, :]*\s*', '', text.strip(), flags=re.IGNORECASE)
     if not raw:
         raise ValueError('Command khaali hai.')
+    from .feature_voice import parse_feature_command
+    feature=parse_feature_command(raw)
+    if feature is not None:return feature
     control = raw.rstrip(' \t.!?।')
     low = control.casefold()
     if low in ('video theek karo','video fix karo','browser video fix karo','playback fix karo','video repair karo','वीडियो ठीक करो'):
@@ -490,6 +494,7 @@ class Store:
             'disk_space_alerts': True,
             'download_alerts': True,
             'check_updates_on_startup': True,
+            'feature_switches': {},
             'voice': True, 'wake_word': False, 'background_mode': True, 'recognition_language': '', 'model': 'gemini-3.5-flash-lite',
             'reminder_timezone': 'Asia/Kolkata',
             'file_root': str(Path.home() / 'Documents' / 'MaxELWorkspace'),

@@ -1,13 +1,13 @@
 <p align="center"><img src="docs/assets/sweety-banner.svg" alt="Sweety - A voice-first assistant for Windows" width="100%"></p>
 
 <p align="center"><strong>Speak in Hindi or Hinglish. Let Sweety help with everyday Windows tasks.</strong></p>
-<p align="center">Windows 10/11 x64 · Python 3.14 · Local speech · Optional Gemini Live</p>
+<p align="center">Windows 10/11 x64 Â· Python 3.14 Â· Local speech Â· Optional Gemini Live</p>
 <p align="center"><img src="docs/assets/sweety-logo.png" alt="Sweety S microphone application logo" width="96"></p>
-<p align="center"><a href="https://github.com/akshay7549/Sweety-Voice-Assistant/releases/latest">Download Windows app</a> · <a href="docs/QUICKSTART.md">Installation guide</a> · <a href="docs/FEATURES.md">Features</a> · <a href="docs/ARCHITECTURE.md">Architecture</a></p>
+<p align="center"><a href="https://github.com/akshay7549/Sweety-Voice-Assistant/releases/latest">Download Windows app</a> Â· <a href="docs/QUICKSTART.md">Installation guide</a> Â· <a href="docs/FEATURES.md">Features</a> Â· <a href="docs/ARCHITECTURE.md">Architecture</a></p>
 
 ## Meet Sweety
 
-**Version 1.0.2:** automatic recovery reads back uncertain app actions before continuing, regular Chrome tabs can be read, microphone readiness/noise handling and WhatsApp draft verification are improved, and a separate smaller Lite installer plus verified update downloads are available. Existing settings and accounts are preserved. See [validation and limits](docs/WINDOWS-ACCEPTANCE-102.md).
+**Version 1.0.3:** choose permissions during installation and switch individual features on/off by voice or in Features. For example, “WhatsApp calling band karo” blocks calls and “WhatsApp calling chalu karo” enables calls. Updates preserve your existing profile unless you explicitly review/replace permission choices. See [1.0.3 changes and checks](docs/RELEASE-1.0.3.md).
 
 Sweety is a personal Windows voice assistant project by [Akshay Kumar](https://github.com/akshay7549). It brings Hindi/Hinglish conversation, a compact wake-word microphone toolbar, and supported desktop workflows into one application.
 
@@ -19,19 +19,13 @@ This repository contains the clean Windows source, tests, build scripts and guid
 
 Open [the latest release](https://github.com/akshay7549/Sweety-Voice-Assistant/releases/latest).
 
-**Smaller download:** `Sweety-Setup-Lite.exe` is a standalone installer of about **299 MB**. It bundles Python and offline Hindi/English speech recognition. Gemini conversations need your own key and Internet; the large offline conversation model is excluded. Existing installed models are preserved when updating. [Updates and signing](docs/UPDATES-AND-SIGNING.md).
+**One download:** choose `Sweety-Windows-Setup.zip`, right-click → **Extract All**, then run `Sweety-Setup-Lite.exe` from the extracted folder. The ZIP contains setup, an installation guide and SHA-256 checksum. No Python installation and no separate BIN downloads are needed.
 
-**Full offline edition:** download all three files into **the same folder**:
+**Standalone alternative:** download `Sweety-Setup-Lite.exe` directly (about 299 MB). Both options contain the same 1.0.3 app, Python and offline Hindi/English speech recognition. Gemini conversations need your own key/Internet; the large offline conversation model is excluded. Existing installed models are preserved when updating.
 
-| File | Purpose |
-| --- | --- |
-| `Sweety-Setup.exe` | Run this installer |
-| `Sweety-Setup-1.bin` | Required application/model data |
-| `Sweety-Setup-2.bin` | Required application/model data |
+The previous **1.0.2 Full offline edition** remains available in its own older release with its matching EXE and two BINs. Those three files total about 2.81 GB; GitHub requires each asset to be under 2 GiB, so they cannot be offered together as one downloadable Full ZIP here. Do not mix them with the 1.0.3 setup. Windows 10/11 Intel/AMD 64-bit is required.
 
-Double-click **Sweety-Setup.exe**. Do not rename or open the BIN files. Total download is about **2.81 GB**. Python, offline Hindi/English speech recognition and the optional installed offline conversation model are bundled. Windows 10/11 Intel/AMD 64-bit is required; Windows 7/8, 32-bit and native ARM are not supported targets.
-
-The installer is unsigned. Verify downloaded files against the release's `SHA256SUMS.txt`. The GitHub **Code → Download ZIP** button downloads source code, not the Windows application.
+The installer is unsigned. Verify downloaded files against the release's `SHA256SUMS.txt`. The GitHub **Code â†’ Download ZIP** button downloads source code, not the Windows application.
 
 Follow the [Hindi/Hinglish quick-start guide](docs/QUICKSTART.md) for microphone, wake-word and optional Gemini configuration.
 
@@ -97,7 +91,7 @@ flowchart LR
 
 ## Validation and current limits
 
-The Windows release baseline passed **269 regression tests**, frozen dependency/offline-runtime checks and a generated local Chrome form test. Tests use temporary storage and mocks where external services are involved. They do not certify every third-party app or a new laptop's microphone.
+The Windows release baseline passed **310 regression tests**, frozen dependency/offline-runtime checks and a generated local Chrome form test. Tests use temporary storage and mocks where external services are involved. They do not certify every third-party app or a new laptop's microphone.
 
 Owner-voice similarity is experimental, not verified biometric authentication. Recordings, music and other speech can still trigger recognition. Mood cues are tentative and are not a diagnosis. Exact wake-from-sleep alarm timing remains unverified. See [testing notes](docs/TESTING.md).
 

@@ -36,6 +36,7 @@ TOOLS={
  'request_task':('Ask the local planner for another explicit device task; always return its actual success/failure.',{'command':'string'}),
 }
 TOOLS.update({name:(entry[0],entry[1]) for name,entry in ACTIONS.items()})
+TOOLS['set_feature']=('Enable or block a Sweety capability only for an explicit owner feature-setting request, e.g. WhatsApp calling band karo/chalu karo. target and state are verified against the actual input transcript locally. This does not place or end a call.',{'target':'string','state':'string'})
 def declarations():
     return [{'name':name,'description':desc,'parameters':{'type':'OBJECT','properties':{k:{'type':'STRING'} for k in fields},'required':list(fields)}} for name,(desc,fields) in TOOLS.items()]
 

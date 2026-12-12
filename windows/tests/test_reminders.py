@@ -96,7 +96,7 @@ class Reminders(unittest.TestCase):
 
     def test_background_reminder_alert_keeps_paused_assistant_paused(self):
         stop=threading.Event();stop.set()
-        app=NS(closed=False,root=Mock(),actions=NS(stop_event=stop),ui=lambda fn:fn())
+        app=NS(closed=False,root=Mock(),store=NS(data={}),actions=NS(stop_event=stop),ui=lambda fn:fn())
         studio=Studio.__new__(Studio);studio.app=app;studio.closed=False;studio.scheduler=Mock()
         with patch('max_assistant.reminder_popup.show_reminder') as show:
             result=studio.scheduled('reminder',{'text':'medicine'},'fixture')
