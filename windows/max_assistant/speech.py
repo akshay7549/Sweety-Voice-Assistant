@@ -126,7 +126,7 @@ class OfflineSpeech:
             wav.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
             wav.writeframes(b''.join(gate.frames))
 
-    def transcribe(self, source, job, cancelled, register, language='auto'):
+    def transcribe(self, source, job, cancelled, register, language='auto', *, prompt=None):
         # Validate silence even for a supplied test WAV; never hallucinate commands from it.
         with wave.open(str(source), 'rb') as wav:
             if (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) != (1, 2, 16000):
@@ -142,7 +142,11 @@ class OfflineSpeech:
         args = [str(self.executable), '-m', str(self.model), '-f', str(source),
                 '-l', language, '-ojf', '-of', str(prefix), '-np', '-ng', '-t', str(min(4, os.cpu_count() or 2)),
                 '-bs', '1', '-bo', '1', '-nf', '-sns',
-                '--prompt', 'Notepad, WhatsApp, Chrome, YouTube. Spoken Hindi and English.']
+                ]
+        if prompt is None:
+            prompt = 'Notepad, WhatsApp, Chrome, YouTube. Spoken Hindi and English.'
+        if prompt:
+            args += ['--prompt', prompt]
         proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         try:

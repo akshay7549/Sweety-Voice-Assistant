@@ -11,6 +11,7 @@ import platform
 import re
 import subprocess
 import threading
+import tempfile
 import time
 import urllib.parse
 
@@ -102,6 +103,7 @@ class Voice:
         self.speech_language = 'auto'
         self.prefer_female = True
         self.lower_media_while_listening = False
+        self.wake_diagnostics = {}
 
     def cancel(self):
         with self.lock:
@@ -112,7 +114,7 @@ class Voice:
     def enable_wake(self, enabled):
         with self.lock:
             self.wake_enabled = bool(enabled)
-            if not enabled and self.mode == 'wake' and self.process and self.process.poll() is None:
+            if not enabled and self.mode in ('wake', 'wake-verify') and self.process and self.process.poll() is None:
                 self.process.terminate()
 
     @contextmanager
@@ -121,7 +123,7 @@ class Voice:
         # start between this pause and foreground microphone/speaker acquisition.
         with self.lock:
             self.wake_suspensions += 1
-            if self.mode == 'wake' and self.process and self.process.poll() is None:
+            if self.mode in ('wake', 'wake-verify') and self.process and self.process.poll() is None:
                 self.process.terminate()
         try:
             yield
@@ -145,6 +147,8 @@ class Voice:
                     raise RuntimeError('Voice cancelled')
                 if mode == 'wake' and (not self.wake_enabled or self.wake_suspensions):
                     raise WakePaused()
+                if mode == 'wake':
+                    self.wake_diagnostics = {}
                 proc = subprocess.Popen(
                     ['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', str(self.script_dir / script)],
                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -160,6 +164,13 @@ class Voice:
                         lines.append(line)
                         if line == 'READY' and on_ready:
                             on_ready()
+                        elif line.startswith('WAKE_CHECK ') and len(line) < 1024:
+                            try:
+                                check = json.loads(line[11:])
+                                if isinstance(check, dict) and (check.get('expected') is True or not self.wake_diagnostics.get('expected')):
+                                    self.wake_diagnostics = check
+                            except (ValueError, TypeError):
+                                pass
                     stderr = proc.stderr.read()
                     proc.wait(timeout=3)
                     stdout = '\n'.join(lines)
@@ -245,11 +256,41 @@ class Voice:
                     self.process, self.mode = None, None
 
     def wait_for_wake(self, language='', on_ready=None, audio_file=None):
-        payload = {'language': language}
-        if audio_file:
-            payload['audio_file'] = str(audio_file)
-        result = self._run('wake.ps1', payload, None, mode='wake', on_ready=on_ready)
-        return 'WAKE' in result.splitlines()
+        from .wake_confirmation import windows_wake_confirmed, prepare_candidate
+        with self.lock:
+            generation = self.cancel_generation
+        with tempfile.TemporaryDirectory(prefix='sweety-wake-') as job:
+            candidate = Path(job) / 'candidate.wav'
+            payload = {'language': language, 'candidate_file': str(candidate)}
+            if audio_file:
+                payload['audio_file'] = str(audio_file)
+            result = self._run('wake.ps1', payload, None, mode='wake', on_ready=on_ready)
+            if 'WAKE' not in result.splitlines() or not candidate.is_file():
+                return False
+            if not windows_wake_confirmed(result):
+                return False
+            def cancelled():
+                with self.lock:
+                    return (generation != self.cancel_generation or not self.wake_enabled
+                            or self.wake_suspensions > 0 or not self.capture_allowed())
+            with self.operation:
+                if cancelled():
+                    raise WakePaused()
+                with self.lock:
+                    self.mode = 'wake-verify'
+                try:
+                    try:
+                        source = prepare_candidate(candidate, Path(job) / 'verify.wav')
+                    except (ValueError, EOFError):
+                        return False
+                    return not cancelled()
+                except RuntimeError:
+                    if cancelled():
+                        raise WakePaused() from None
+                    raise
+                finally:
+                    with self.lock:
+                        self.process, self.mode = None, None
 
 
 def file_path(root: Path, raw) -> Path:

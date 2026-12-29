@@ -1,3 +1,7 @@
+# Sweety Windows 1.0.3.3 — recovered source edition
+
+Start with [START-HERE.md](START-HERE.md). Recovery details and test scope: [source recovery notes](docs/SOURCE-RECOVERY-1.0.3.3.md). Older release references below describe the upstream project.
+
 <p align="center"><img src="docs/assets/sweety-banner.svg" alt="Sweety - A voice-first assistant for Windows" width="100%"></p>
 
 <p align="center"><strong>Speak in Hindi or Hinglish. Let Sweety help with everyday Windows tasks.</strong></p>

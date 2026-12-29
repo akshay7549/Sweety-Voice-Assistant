@@ -1,0 +1,601 @@
+{
+  "version": "1.0.3.3",
+  "edition": "recovered Windows source",
+  "upstream_commit": "98723e793245b4880b73ff96149b09a47db79af8",
+  "reference_exe_sha256": "8a2afa77191768f35d68c346372151a82883a62bef87f70be0df1086bc89438f",
+  "module_comparison": [
+    {
+      "module": "max_assistant",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.action_catalog",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.activity",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.app",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.app_controls",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.app_workflow",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.avatar",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.battery_alert",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.branding",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.browser_diagnostics",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.browser_media",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.browser_policy",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.browser_summary",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.browser_workspace",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.chrome_tabs",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.conversation",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.core",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.credentials",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.desktop",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.desktop_alerts",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.device_tools",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.diagnostics",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.disk_alert",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.displays",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.download_alert",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.empathy",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.feature_controls",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.feature_settings",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.feature_voice",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.file_preview",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.file_tools",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.file_workflow",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.first_run",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.folder_navigation",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.integrations",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.live_voice",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.messaging",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.mic_noise",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.music_controls",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.music_listening",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.native_controls",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.notification_inbox",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.office_export",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.panel",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.perception",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.personality",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.platform_windows",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.playback_echo",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.preferences",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.reminder_popup",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.reminders",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.research",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.scheduler",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.server",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.speech",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.startup",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.studio",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.system_tools",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.task_context",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.task_executor",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.updates",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.vault",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.vision",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.vlc_playback",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.voice_health",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.voice_profile",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.voice_stop",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.wake",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.wake_confirmation",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.web_reader",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.website_canvas",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.whatsapp_accessibility",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.whatsapp_search",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    },
+    {
+      "module": "max_assistant.work_routine",
+      "source_available": true,
+      "module_exact_match": true,
+      "changed_functions": [],
+      "installed_only_functions": [],
+      "upstream_only_functions": []
+    }
+  ],
+  "notes": "See docs/SOURCE-RECOVERY-1.0.3.3.md for comparison scope and exceptions."
+}

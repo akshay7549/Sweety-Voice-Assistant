@@ -40,7 +40,7 @@ class VoiceStop(unittest.TestCase):
         stop = threading.Event(); stop.set()
         order = []
         app = NS(closed=False, actions=NS(stop_event=stop), wake=Mock(),
-                 store=NS(data={'live_on_wake':True}))
+                 store=NS(data={'live_on_wake':True}), show_panel=Mock())
         app.wake.is_current.return_value = True
         app.resume = lambda **_: (order.append('resume'), stop.clear())
         app.start_live = lambda **_:order.append('live')

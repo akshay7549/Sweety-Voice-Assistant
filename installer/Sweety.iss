@@ -2,7 +2,7 @@
   #error PayloadDir must point to the verified installer staging directory
 #endif
 #ifndef AppBuildVersion
-  #define AppBuildVersion "1.0.3"
+  #define AppBuildVersion "1.0.3.3"
 #endif
 #ifndef OutputDir
   #error OutputDir must be specified

@@ -951,49 +951,49 @@ class App:
 
     def start_live(self, *, wake=False):
         from .feature_controls import enabled
-        if not enabled(self.store.data,'group:live') or not enabled(self.store.data,'group:ai') or not enabled(self.store.data,'group:microphone'):
-            self.append('Sweety','Gemini Live blocked hai. Features tab se active karein.');return
-        if self.live and self.live.running: return
+        if not enabled(self.store.data, 'group:live') or not enabled(self.store.data, 'group:ai') or (not enabled(self.store.data, 'group:microphone')):
+            self.append('Sweety', 'Gemini Live blocked hai. Features tab se active karein.')
+            return False
+        if self.live and self.live.running:
+            return True
         self.refresh_credential()
         if self.actions.stop_event.is_set() or self.listening or self.agent.lock.locked():
-            self.append('Gemini Live', 'Resume karo aur current capture/task finish hone do.'); return
+            self.append('Gemini Live', 'Resume karo aur current capture/task finish hone do.')
+            return False
         key = os.environ.get('GEMINI_API_KEY', '')
         if not key:
-            self.append('Gemini Live', 'Settings mein Gemini API key save karo.'); return
+            self.append('Gemini Live', 'Settings mein Gemini API key save karo.')
+            return False
         self.voice.cancel()
         self.wake.configure(False, self.store.data['recognition_language'])
+
         def conversation_context():
-            if not self.store.data.get('memory_enabled'):return ''
-            return json.dumps({'notes':self.agent.memory.notes('gemini-live'), 'recent':self.agent.memory.history('gemini-live', 6)}, ensure_ascii=False)[:6000]
-        context=conversation_context()
+            if not self.store.data.get('memory_enabled'):
+                return ''
+            return json.dumps({'notes': self.agent.memory.notes('gemini-live'), 'recent': self.agent.memory.history('gemini-live', 6)}, ensure_ascii=False)[:6000]
+        context = conversation_context()
+
         def remember(heard, said):
             if self.store.data.get('memory_enabled') and heard.strip():
                 self.agent.memory.remember('gemini-live', heard, said)
+
         def changed(message):
+
             def update():
-                if self.closed or self.live is not session: return
+                if self.closed or self.live is not session:
+                    return
                 self.status.set(message)
                 self.voice_health.record(phase=message)
                 if message == 'Gemini Live closed' and self.live is session:
                     self.voice_stop.configure(False, self.store.data['recognition_language'])
                     self.wake.configure(self.wake_var.get(), self.store.data['recognition_language'])
-                    if self.panel: self.panel.hide()
+                    if self.panel:
+                        self.panel.hide()
                 elif message.startswith('Gemini Live ruki:') and self.panel:
-                    self.show_panel(message,wake=True)
-                    self.root.after(7000,lambda:self.panel.hide() if self.live is session and session.closed.is_set() else None)
+                    self.show_panel(message, wake=True)
+                    self.root.after(7000, lambda: self.panel.hide() if self.live is session and session.closed.is_set() else None)
             self.ui(update)
-        session = GeminiLiveVoice(key, self.live_model_entry.get().strip(),
-            lambda command: self.run_request(command, 'gemini-live'), changed, remember, context,
-            visual=lambda level:self.ui(lambda:self.visual_audio(level) if not self.closed else None),
-            persona=personality.instruction(self.store.data),dispatch=self.run_live_action,context_provider=conversation_context,
-            barge_in=self.store.data['live_barge_in'] and not self.store.data['owner_voice_only'],
-            owner_voice=self.store.data['owner_voice_only'],idle_timeout=45,
-            empathy=self.store.data.get('empathy_voice', True), preferences=self.live_preferences,
-            on_activity=self.record_live_activity,on_voice_stop=lambda:self.ui(self.stop),
-            on_listening=self.live_listening_ready,on_audio_health=self.voice_health.record,
-            lower_media_while_listening=self.store.data.get('lower_media_while_listening',False),
-            on_empathy=lambda signal:self.ui(lambda:self.show_empathy_cue(signal)
-                if self.live is session and not session.closed.is_set() else None))
+        session = GeminiLiveVoice(key, self.live_model_entry.get().strip(), lambda command: self.run_request(command, 'gemini-live'), changed, remember, context, visual=lambda level: self.ui(lambda: self.visual_audio(level) if not self.closed else None), persona=personality.instruction(self.store.data), dispatch=self.run_live_action, context_provider=conversation_context, barge_in=self.store.data['live_barge_in'] and (not self.store.data['owner_voice_only']), owner_voice=self.store.data['owner_voice_only'], idle_timeout=45, empathy=self.store.data.get('empathy_voice', True), preferences=self.live_preferences, on_activity=self.record_live_activity, on_voice_stop=lambda: self.ui(self.stop), on_listening=self.live_listening_ready, on_audio_health=self.voice_health.record, lower_media_while_listening=self.store.data.get('lower_media_while_listening', False), on_empathy=lambda signal: self.ui(lambda: self.show_empathy_cue(signal) if self.live is session and (not session.closed.is_set()) else None))
         self.live = session
         self.voice_stop.configure(True, self.store.data['recognition_language'])
         cue = 'Mood cues — aapki baat ka wait hai' if self.store.data.get('empathy_voice', True) else 'Empathy voice off'
@@ -1002,8 +1002,9 @@ class App:
             self.panel.mood.set(cue)
         self.status.set('Connecting Gemini Live… audio goes to Google after connection')
         session.start()
-        self.voice_health.record(phase='connecting',transcript_received=False,frames=0,raw_rms=0,sent_rms=0)
+        self.voice_health.record(phase='connecting', transcript_received=False, frames=0, raw_rms=0, sent_rms=0)
         self.show_panel('Connect ho rahi hoon — beep ke baad boliye', wake=wake)
+        return True
 
     def live_listening_ready(self):
         session=self.live
@@ -1076,11 +1077,12 @@ class App:
         elif event == 'wake':
             if self.actions.stop_event.is_set():
                 self.resume(rearm=False)
+            self.show_panel('Hey Sweety suna — ek pal, microphone ready ho raha hai.', wake=True)
             from .feature_controls import enabled
             if self.store.data.get('live_on_wake') and enabled(self.store.data,'group:live') and enabled(self.store.data,'group:ai'):
-                self.start_live(wake=True)
-                data.set()
-                return
+                if self.start_live(wake=True) is not False:
+                    data.set()
+                    return
             self.followup_remaining = 3
             self.wake_status.set('Hey Sweety heard • wait for beep')
             self.show_panel('Hey Sweety suna. Beep ke baad command bolo.', wake=True)

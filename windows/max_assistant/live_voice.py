@@ -23,6 +23,25 @@ class AudioUnavailable(OSError):
 class AudioRefreshRequested(ReconnectLive):
     pass
 
+def configure_live_network(module=None):
+    """Race IPv4/IPv6 normally instead of waiting on a broken IPv6 route.
+
+    Keep the SDK's URL, headers and TLS context unchanged. The current SDK
+    does not expose asyncio connection-racing options through HttpOptions.
+    """
+    if module is None:
+        from google.genai import live as module
+    original=module.ws_connect
+    if getattr(original,'_sweety_dual_stack',False) is True:
+        return
+    def connect(*args,**kwargs):
+        if kwargs.get('sock') is None:
+            kwargs.setdefault('happy_eyeballs_delay',.25)
+            kwargs.setdefault('interleave',1)
+        return original(*args,**kwargs)
+    connect._sweety_dual_stack=True
+    module.ws_connect=connect
+
 class GeminiLiveVoice:
     def __init__(self, key, model, task, state, remember, context='', visual=None, persona='', dispatch=None, context_provider=None, *, barge_in=False, owner_voice=False, idle_timeout=None, empathy=True, on_empathy=None, preferences=None, on_activity=None, on_voice_stop=None, on_listening=None, on_audio_health=None, lower_media_while_listening=False):
         self.key, self.model = key, model
@@ -138,6 +157,7 @@ class GeminiLiveVoice:
     @asynccontextmanager
     async def connection(self,config):
         from google import genai
+        configure_live_network()
         client=genai.Client(api_key=self.key)
         try:
             async with AsyncExitStack() as resources:

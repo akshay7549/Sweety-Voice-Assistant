@@ -351,6 +351,21 @@ def call_saved_chat(actions, vision, name, kind, approve):
     return f'WhatsApp mein {name} ka {kind} call button press kiya. Connection status verify nahi hua.'
 
 
+def _avatar_prefix_matches(prefix, name, box, *, edge=None):
+    if not prefix or len(prefix) > 2:
+        return False
+    parts = re.findall(r'[^\W\d_]+', name, re.UNICODE)
+    initials = {parts[0][0].casefold()} if parts else set()
+    if len(parts) > 1:
+        initials.update(((parts[0][0] + parts[1][0]).casefold(), (parts[0][0] + parts[-1][0]).casefold()))
+    elif parts:
+        initials.add(parts[0][:2].casefold())
+    badge = ''.join(word['text'] for word in prefix).casefold()
+    avatar_right = max(word['x'] + word['width'] for word in prefix)
+    return (badge.isalpha() and badge in initials and (edge is None or min(word['x'] for word in prefix) < edge)
+            and box[0] - avatar_right >= max(16, box[3] - box[1]))
+
+
 def chat_header_matches(result, name, rect):
     headings = exact_matches(result, 'Chats')
     if not headings:
@@ -359,10 +374,15 @@ def chat_header_matches(result, name, rect):
     width = rect[2] - rect[0]
     expected = ' '.join(name.split()).casefold()
     for line in result.get('lines', []):
-        words = [word['text'] for word in line.get('words', [])
+        words = [word for word in line.get('words', [])
                  if width * .23 < word['x'] < width * .78 and abs(word['y'] - top) <= 18]
-        if ' '.join(words).casefold() == expected:
+        if ' '.join(word['text'] for word in words).casefold() == expected:
             return True
+        for box in exact_matches({'lines': [{'words': words}]}, name):
+            prefix = [word for word in words if word['x'] < box[0]]
+            suffix = [word for word in words if word['x'] >= box[2]]
+            if not suffix and _avatar_prefix_matches(prefix, name, box):
+                return True
     return False
 
 
@@ -475,11 +495,14 @@ def saved_chat_rows(result, name, anchor, *, search_typed=False, recent=False):
     matches = set()
     for line in result.get('lines', []):
         words = line.get('words', [])
-        if not words or not any(start < words[0]['y'] < stop for start, stop in ranges) or not left <= words[0]['x'] <= right:
+        if not words:
             continue
         candidate = exact_matches({'lines': [line]}, name)
         for box in candidate:
-            if box[0] != words[0]['x']:
+            if not any(start < box[1] < stop for start, stop in ranges) or not left <= box[0] <= right:
+                continue
+            prefix = [word for word in words if word['x'] < box[0]]
+            if prefix and not _avatar_prefix_matches(prefix, name, box, edge=left):
                 continue
             trailing = [word for word in words if word['x'] >= box[2]]
             tail = ' '.join(word['text'] for word in trailing)
